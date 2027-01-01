@@ -2,129 +2,165 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Игры</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--a:#3390ec;--b:#8b5cf6;--bg:#0f1424}
-body.neon{--a:#ff2a9d;--b:#22d3ee;--bg:#0d0221}
-body.gold{--a:#d4a017;--b:#f97316;--bg:#171105}
+:root{--bg1:#182a36;--bg2:#1a1830;--bg3:#231634;--card:rgba(6,10,18,.32);--line:rgba(255,255,255,.06);--mut:#a7b0bd;--a:#fff;--af:#17102e}
+body.neon{--bg1:#14233f;--bg2:#27123f;--bg3:#3a1238;--a:#ff7ac3}
+body.gold{--bg1:#2b2617;--bg2:#221c16;--bg3:#2d1a14;--a:#f2c66d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:14px;min-height:100vh;background:var(--bg);color:#fff;font:16px system-ui;text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow-x:hidden}
-.blob{position:fixed;width:70vw;height:70vw;border-radius:50%;filter:blur(70px);opacity:.35;z-index:-1;animation:drift 9s ease-in-out infinite alternate}
-.blob.one{background:var(--a);top:-20vw;left:-20vw}.blob.two{background:var(--b);bottom:-20vw;right:-20vw;animation-delay:-4s}
-@keyframes drift{to{transform:translate(25vw,18vh) scale(1.3)}}
-@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.94)}}
-@keyframes shine{to{background-position:200% 0}}
-@keyframes float{50%{transform:translateY(-6px)}}
-#top{display:flex;justify-content:space-between;background:#ffffff14;border-radius:16px;padding:12px 16px;margin-bottom:12px;font-weight:700}
-#game>*{animation:rise .4s both}
-button{background:linear-gradient(110deg,var(--a),var(--b),var(--a));background-size:200% 100%;animation:shine 4s linear infinite;color:#fff;border:0;border-radius:14px;padding:12px 16px;margin:4px;font:600 16px system-ui;transition:transform .12s}
-button:active{transform:scale(.93)}button:disabled{opacity:.45}
-#menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#menu button{height:104px;margin:0;animation:rise .45s both}
-#menu span{display:block;font-size:40px;animation:float 2.4s ease-in-out infinite}
-.bets button{background:#ffffff1c;animation:none}.bets button.on{background:var(--a)}
-canvas{width:100%;max-width:380px;border-radius:20px;background:#ffffff0d;display:block;margin:8px auto}
-.bar{position:relative;height:22px;background:#ffffff1c;border-radius:11px;margin:10px auto;max-width:380px;overflow:hidden}
-.zone{position:absolute;left:42%;width:16%;height:100%;background:#22c55e}.dot{position:absolute;width:7px;margin-left:-3px;height:100%;background:#fff}
-#board{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:auto;background:#ffffff10;border-radius:16px;overflow:hidden}
-.gem{position:absolute;width:14.285%;height:14.285%;display:flex;align-items:center;justify-content:center;font-size:min(8vw,32px);transition:left .22s,top .28s cubic-bezier(.4,1.5,.6,1),transform .22s,opacity .22s;border-radius:12px}
-.gem.sel{background:#ffffff40;transform:scale(1.15)}.gem.pop{transform:scale(1.7) rotate(40deg);opacity:0}
-.dice{display:flex;justify-content:center;gap:14px;margin:10px}
-.die{width:84px;height:84px;background:#fff;border-radius:18px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;box-shadow:0 10px 24px #0007}
-.die i{width:15px;height:15px;border-radius:50%;background:#111;place-self:center;visibility:hidden}
-.die i.on{visibility:visible}.die.roll{animation:roll .45s linear infinite}
-@keyframes roll{50%{transform:translateY(-34px) rotate(180deg)}to{transform:rotate(360deg)}}
-.banner{font-size:30px;font-weight:800;min-height:40px;animation:rise .4s}
-.conf{position:fixed;top:-16px;width:9px;height:14px;pointer-events:none;animation:fall 1.8s ease-in forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-#toast{position:fixed;left:14px;right:14px;bottom:24px;background:#000d;padding:14px;border-radius:14px;transition:.3s;transform:translateY(200px)}
-#toast.show{transform:none}
+body{margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100vh;background:radial-gradient(120% 60% at 0 20%,var(--bg1),transparent),linear-gradient(170deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-attachment:fixed;color:#fff;font:16px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#game>*{animation:in .28s ease-out both}
+button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;background:rgba(255,255,255,.14);border-radius:14px;padding:15px 16px;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}
+button.main{background:var(--a);color:var(--af)}
+button.wide{display:block;width:100%;max-width:380px;margin:10px auto}
+h1{font-size:34px;margin:10px 0 2px;letter-spacing:-.5px}h2{font-size:24px;margin:8px 0 18px}
+.sub{color:var(--mut);margin:0 0 18px}
+.stats{display:flex;gap:10px;margin:0 auto 14px;max-width:420px}
+.stat{flex:1;background:var(--card);border-radius:18px;padding:11px 4px}
+.stat small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.stat b{font-size:24px;font-variant-numeric:tabular-nums}
+.card{display:flex;align-items:center;gap:18px;width:100%;max-width:420px;margin:0 auto 12px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;font-weight:400}
+.card svg{width:56px;height:56px;flex:none}.card span{flex:1}.card b{display:block;font-size:20px;margin-bottom:3px}.card small{font-size:14px;color:var(--mut)}
+.card i{border-left:11px solid #fff;border-block:7px solid transparent}
+.row{display:flex;gap:8px;max-width:420px;margin:0 auto 12px}.row button{flex:1;background:var(--card);padding:12px 4px}.row button.on{background:rgba(255,255,255,.22)}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,4,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
+#modal.show{display:flex}
+.sheet{width:100%;max-width:380px;border-radius:26px;padding:28px 22px 14px;background:linear-gradient(150deg,var(--bg1),var(--bg2));animation:in .25s ease-out}
+.sheet>svg{width:96px;height:96px;margin:4px 0 14px}.sheet p{color:#dfe3ea;line-height:1.45}
+canvas{width:100%;max-width:min(380px,48vh);border-radius:20px;background:var(--card);display:block;margin:0 auto 8px}
+.bar{position:relative;height:12px;background:var(--card);border-radius:6px;margin:10px auto;max-width:380px;overflow:hidden}
+.zone{position:absolute;left:42%;width:16%;height:100%;background:#4ccf8a}.dot{position:absolute;width:6px;margin-left:-3px;height:100%;background:#fff}
+#board{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:auto;padding:0;background:var(--card);border-radius:20px;overflow:hidden}
+.gem{position:absolute;width:14.285%;height:14.285%;padding:4px;transition:left .22s,top .3s cubic-bezier(.35,1.35,.6,1),transform .2s,opacity .2s}
+.gem svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0006)}
+.gem.sel{transform:scale(1.18)}.gem.pop{transform:scale(.2) rotate(50deg);opacity:0}
+.dice{display:flex;justify-content:center;gap:14px;margin:8px}
+.die{width:80px;height:80px;background:linear-gradient(150deg,#fff,#d9dde6);border-radius:18px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;box-shadow:0 10px 22px #0006}
+.die i{width:14px;height:14px;border-radius:50%;background:#1b1830;place-self:center;visibility:hidden}.die i.on{visibility:visible}
+.die.roll{animation:roll .45s linear infinite}@keyframes roll{50%{transform:translateY(-28px) rotate(180deg)}to{transform:rotate(360deg)}}
+.banner{font-size:24px;font-weight:700;margin:10px;animation:in .3s}
+.hist{display:flex;align-items:flex-end;gap:5px;height:200px;max-width:420px;margin:26px auto 14px}
+.hist div{flex:1;background:var(--card);border-radius:6px 6px 0 0;min-height:10px;transform-origin:bottom;animation:grow .5s ease-out both}.hist div.me{background:#eceef2}
+@keyframes grow{from{transform:scaleY(0)}}
+.big{font-size:52px;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:28px;background:#05070cee;padding:14px;border-radius:14px;transition:.3s;transform:translateY(200px);z-index:9}#toast.show{transform:none}
 </style></head><body>
-<div class="blob one"></div><div class="blob two"></div>
-<div id="top"></div><div id="game"></div><div id="toast"></div>
+<div id="game"></div><div id="modal"></div><div id="toast"></div>
 <script>
 const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+try { tg.setHeaderColor('#182a36'); tg.setBackgroundColor('#182a36'); tg.disableVerticalSwipes?.(); } catch {}
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
-let me, bet = 10, round, view = 0, shown = 0, got = 0;
+let me, bet = 10, round, view = 0, got = 0, playing = null;
 const buzz = t => tg.HapticFeedback?.notificationOccurred(t);
 function toast(t) { $('#toast').textContent = t; $('#toast').className = 'show'; setTimeout(() => $('#toast').className = '', 2200); }
-
 async function call(name, data = {}) {
   const r = await fetch('/api/' + name, { method: 'POST', body: JSON.stringify({ ...data, initData: tg.initData }) });
   const j = await r.json();
   if (!r.ok) { toast(j.error); throw new Error(j.error); }
-  if ('coins' in j) { me = j; got = Date.now(); header(!['dice', 'finish'].includes(name)); }
+  if ('coins' in j) { me = j; got = Date.now(); document.body.className = me.skin; }
   return j;
 }
-// баланс "докручивается" до нового значения
-function header(now = true) {
-  document.body.className = me.skin;
-  $('#top').innerHTML = `<span>🎰 <b id="bal">${me.admin ? '∞' : shown}</b>${me.admin ? ' админ' : ''}</span><span>🏆 ${me.wins} · 💔 ${me.losses}</span>`;
-  if (now) roll();
-}
-function roll() {
-  if (me.admin) return;
-  const from = shown, to = me.coins, t0 = performance.now();
-  const step = t => {
-    const k = Math.max(0, Math.min(1, (t - t0) / 600));
-    shown = Math.round(from + (to - from) * k);
-    if ($('#bal')) $('#bal').textContent = shown;
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-function confetti() {
-  for (let i = 0; i < 70; i++) {
-    const c = document.createElement('div'); c.className = 'conf';
-    c.style.cssText = `left:${Math.random() * 100}%;background:hsl(${Math.random() * 360},90%,60%);animation-delay:${Math.random() * .5}s`;
-    document.body.append(c); setTimeout(() => c.remove(), 2600);
-  }
-}
-function screen(html) {
-  view++;
-  $('#game').innerHTML = html + '<div><button onclick="menu()">← Меню</button></div>';
-}
-function result(paid) {
-  header(false); roll();
-  const win = paid > bet;
-  if (win) confetti();
-  buzz(win ? 'success' : paid === bet ? 'warning' : 'error');
-  $('#res').innerHTML = `<div class="banner">${win ? '🏆 Победа +' + (paid - bet) : paid === bet ? '🤝 Возврат ставки' : paid ? 'Возвращено ' + paid : '💨 Мимо −' + bet}</div>`;
-}
-const again = fn => `<button onclick="${fn}">🔁 Ещё раз</button>`;
+const balance = () => me.admin ? '∞' : me.coins;
 
+// своя графика: камни и значки игр
+const svg = (body, box = 100) => `<svg viewBox="0 0 ${box} ${box}">${body}</svg>`;
+const cut = (pts, c, top) => `<polygon points="${pts}" fill="${c}" stroke="#fff8" stroke-width="2" stroke-linejoin="round"/><polygon points="${top}" fill="#fff" opacity=".38"/>`;
+const GEMS = [
+  svg(cut('22,16 78,16 96,40 50,92 4,40', '#9fd8f5', '22,16 78,16 62,40 38,40') + '<path d="M4 40H96M38 40L50 92L62 40" stroke="#fff9" fill="none" stroke-width="2"/>'),
+  svg(cut('50,6 82,52 78,78 50,94 22,78 18,52', '#f2b825', '50,6 62,54 50,70 38,54')),
+  svg(cut('26,10 74,10 90,26 90,74 74,90 26,90 10,74 10,26', '#e23d6d', '30,28 70,28 72,58 28,42')),
+  svg(cut('30,6 70,6 82,18 82,82 70,94 30,94 18,82 18,18', '#52c443', '34,22 66,22 34,70')),
+  svg(cut('50,6 66,34 64,88 36,88 34,34', '#8a4fd8', '50,6 50,88 36,88 34,34') + cut('18,40 34,52 36,90 14,80', '#7138bd', '18,40 24,60 14,80') + cut('82,40 66,52 64,90 86,80', '#a06ae8', '82,40 76,62 66,52')),
+  svg(cut('50,6 90,28 90,72 50,94 10,72 10,28', '#2f73e0', '50,6 90,28 52,50 22,36')),
+];
+const ICONS = {
+  match3: GEMS[0],
+  basketball: svg('<circle cx="50" cy="50" r="42" fill="#e9782f"/><path d="M8 50H92M50 8V92M20 20C44 36 44 64 20 80M80 20C56 36 56 64 80 80" stroke="#6b2c0b" stroke-width="3.5" fill="none"/>'),
+  bowling: svg('<path d="M40 8c14 0 14 22 8 32 12 18 14 36 4 52H28C18 76 20 58 32 40 26 30 26 8 40 8z" fill="#f4f5f8"/><path d="M30 31h20" stroke="#e23d6d" stroke-width="6"/><circle cx="70" cy="70" r="24" fill="#3451b5"/><g fill="#0b1030"><circle cx="64" cy="62" r="3.5"/><circle cx="75" cy="60" r="3.5"/><circle cx="72" cy="71" r="3.5"/></g>'),
+  dice: svg('<rect x="14" y="14" width="72" height="72" rx="17" fill="#eef0f5" transform="rotate(-9 50 50)"/><g fill="#1b1830"><circle cx="32" cy="36" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="68" cy="64" r="7"/></g>'),
+  bonus: svg('<rect x="14" y="40" width="72" height="50" rx="8" fill="#e23d6d"/><rect x="8" y="28" width="84" height="18" rx="6" fill="#f25c86"/><path d="M50 28v62" stroke="#ffd56a" stroke-width="12"/><path d="M50 27C30 4 12 24 50 27 88 24 70 4 50 27z" fill="none" stroke="#ffd56a" stroke-width="7"/>'),
+  theme: svg('<path d="M50 8l12 27 30 3-23 20 7 30-26-16-26 16 7-30L8 38l30-3z" fill="#f2b825"/>'),
+};
+const GAMES = {
+  match3: ['Три в ряд', 'Собирайте камни в линии', () => match3()],
+  basketball: ['Баскетбол', 'Пять бросков по кольцу', () => basketball()],
+  bowling: ['Боулинг', 'Один бросок, десять кеглей', () => bowling()],
+  dice: ['Кубики', 'Кто выбросит больше: вы или бот', () => dice()],
+};
+
+function modal(html) { $('#modal').innerHTML = `<div class="sheet">${html}</div>`; $('#modal').className = 'show'; }
+const close = () => $('#modal').className = '';
+const button = (text, main, fn) => { const id = 'b' + Math.random().toString(36).slice(2); setTimeout(() => $('#' + id)?.addEventListener('click', fn)); return `<button id="${id}" class="wide ${main ? 'main' : ''}">${text}</button>`; };
+function screen(html) { view++; close(); $('#game').innerHTML = html; tg.BackButton?.show(); scrollTo(0, 0); }
+
+function back() {
+  if ($('#modal').className) { close(); if (!playing) return; }
+  if (!playing) return menu();
+  const g = playing;
+  modal(`<h2>Выйти из игры?</h2><p>Раунд не засчитается, ставка ${me.admin ? '' : bet + ' '}сгорит.</p>` +
+    button('Продолжить', false, close) + button('Начать заново', false, () => { playing = null; GAMES[g][2](); }) + button('В меню', true, menu));
+}
+tg.BackButton?.onClick(back);
+
+const card = (id, icon, title, text) => `<button class="card" data-id="${id}">${icon}<span><b>${title}</b><small>${text}</small></span><i></i></button>`;
 function menu() {
-  view++; header();
-  const g = [['🍒', 'Три в ряд', 'match3()'], ['🏀', 'Баскетбол', 'basketball()'], ['🎳', 'Боулинг', 'bowling()'], ['🎲', 'Кубики', 'dice()'], ['🎁', 'Бонус +500', 'bonus()'], ['⭐', 'Темы', 'shop()']];
-  $('#game').innerHTML = `<div id="menu">${g.map(([i, n, f], k) => `<button style="animation-delay:${k * .06}s" onclick="${f}"><span>${i}</span>${n}</button>`).join('')}</div>
-    <p class="bets">Ставка<br>${[10, 50, 100, 500].map(v => `<button class="${v === bet ? 'on' : ''}" onclick="bet=${v};menu()">${v}</button>`).join('')}</p>`;
+  view++; playing = null; close(); tg.BackButton?.hide();
+  $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Выберите игру</p>
+    <div class="stats"><div class="stat"><small>Фишки</small><b>${balance()}</b></div><div class="stat"><small>Победы</small><b>${me.wins}</b></div><div class="stat"><small>Поражения</small><b>${me.losses}</b></div></div>
+    ${Object.entries(GAMES).map(([id, g]) => card(id, ICONS[id], g[0], g[1])).join('')}
+    ${card('bonus', ICONS.bonus, 'Бонус дня', '+500 фишек раз в 24 часа')}${card('shop', ICONS.theme, 'Темы', 'Оформление за звёзды')}`;
+  document.querySelectorAll('.card').forEach(c => c.onclick = () => c.dataset.id === 'bonus' ? bonus() : c.dataset.id === 'shop' ? shop() : intro(c.dataset.id));
+}
+function intro(id) {
+  tg.BackButton?.show();
+  modal(`<h2>${GAMES[id][0]}</h2>${ICONS[id]}<p class="sub">Ставка</p><div class="row">${[10, 50, 100, 500].map(v => `<button data-v="${v}" class="${v === bet ? 'on' : ''}">${v}</button>`).join('')}</div>` +
+    button('Начать игру', true, () => GAMES[id][2]()) + (id === 'dice' ? '' : button('Рейтинг игроков', false, () => rating(id))) + button('Назад', false, menu));
+  document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { bet = +b.dataset.v; intro(id); });
+}
+async function rating(id) {
+  const j = await call('top', { game: id }), max = Math.max(1, ...j.bars);
+  screen(`<h2>Рейтинг: ${GAMES[id][0]}</h2><div class="hist">${j.bars.map((v, i) => `<div class="${i === j.at ? 'me' : ''}" style="height:${v / max * 100}%;animation-delay:${i * .03}s"></div>`).join('')}</div>
+    <div class="big">${j.mine ?? '—'}</div><p class="sub">${j.mine === null ? 'Сыграйте, чтобы попасть в рейтинг' : j.better === null ? 'Пока вы единственный игрок' : `Лучше, чем у ${j.better}%`}</p>
+    <p class="sub">Игроков: ${j.players}</p>`);
 }
 async function bonus() {
   const left = me.bonusIn - (Date.now() - got);
   if (left > 0) return toast(`Следующий бонус через ${Math.floor(left / 3600000)} ч ${Math.floor(left / 60000) % 60} мин`);
-  await call('bonus'); confetti(); buzz('success'); toast('+500 фишек');
+  await call('bonus'); buzz('success'); toast('+500 фишек'); menu();
 }
+function result(paid, id) {
+  playing = null;
+  const win = paid > bet;
+  buzz(win ? 'success' : paid === bet ? 'warning' : 'error');
+  modal(`<h2>${win ? 'Победа' : paid === bet ? 'Ничья' : 'Раунд окончен'}</h2>${ICONS[id]}
+    <div class="stats"><div class="stat"><small>Ставка</small><b>${bet}</b></div><div class="stat"><small>Выплата</small><b>${paid}</b></div><div class="stat"><small>Баланс</small><b>${balance()}</b></div></div>` +
+    button('Сыграть ещё', true, () => GAMES[id][2]()) + button('В меню', false, menu));
+}
+const tiles = (...t) => `<div class="stats">${t.map(([n, v, id]) => `<div class="stat"><small>${n}</small><b id="${id}">${v}</b></div>`).join('')}</div>`;
 
 const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const die = n => `<div class="die">${[...Array(9)].map((_, i) => `<i class="${PIPS[n - 1].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`;
 function dice() {
-  screen(`<p>Бот</p><div class="dice" id="bot">${die(1)}${die(1)}</div><div id="res"></div>
-    <div class="dice" id="my">${die(6)}${die(6)}</div><p>Вы</p><button id="go">Бросить</button>`);
+  playing = null;
+  screen(`${tiles(['Фишки', balance(), 'bal'], ['Ставка', bet, 'st'])}<p class="sub">Бот</p><div class="dice" id="bot">${die(1)}${die(1)}</div><div class="banner" id="res">&nbsp;</div>
+    <div class="dice" id="my">${die(6)}${die(6)}</div><p class="sub">Вы</p><button class="main wide" id="go">Бросить</button>`);
   $('#go').onclick = async () => {
-    const v = view, all = () => document.querySelectorAll('.die');
-    $('#go').disabled = true; $('#res').innerHTML = '';
+    const v = view;
+    $('#go').disabled = true; $('#res').innerHTML = '&nbsp;';
     const j = await call('dice', { bet }).catch(() => null);
     if (v !== view) return;
     if (!j) return void ($('#go').disabled = false);
-    all().forEach(d => d.classList.add('roll'));
+    document.querySelectorAll('.die').forEach(d => d.classList.add('roll'));
     await sleep(1100);
     if (v !== view) return;
     $('#bot').innerHTML = j.bot.map(die).join(''); $('#my').innerHTML = j.me.map(die).join('');
-    result(j.reward); $('#go').disabled = false;
+    $('#res').textContent = j.reward > bet ? `Победа +${bet}` : j.reward ? 'Ничья' : `Проигрыш −${bet}`;
+    $('#bal').textContent = balance(); buzz(j.reward > bet ? 'success' : j.reward ? 'warning' : 'error'); $('#go').disabled = false;
   };
 }
-
 // общий холст и прицел для баскетбола и боулинга
-const stage = (title, extra) => screen(`<p id="info">${title}</p><canvas id="c" width="760" height="900"></canvas>
-  <div class="bar">${extra}<div class="dot" id="dot"></div></div><div id="res"></div><button id="go">Бросить</button>`);
+const stage = (title, extra, a, b) => screen(`${tiles(a, b, ['Ставка', bet, 'st'])}<p class="sub" id="info">${title}</p><canvas id="c" width="760" height="900"></canvas>
+  <div class="bar">${extra}<div class="dot" id="dot"></div></div><button class="main wide" id="go">Бросить</button>`);
 function aim(v, speed) {
   let x = 0, dir = 1, last = performance.now(), on = true;
   const step = t => {
@@ -147,10 +183,16 @@ function tween(v, ms, draw) {
     requestAnimationFrame(step);
   });
 }
-const emoji = (g, e, x, y, size, rot = 0) => {
-  g.save(); g.translate(x, y); g.rotate(rot); g.font = size + 'px system-ui';
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(e, 0, 0); g.restore();
-};
+function drawBasket(g, x, y, size, rot) {
+  const r = size / 2;
+  g.save(); g.translate(x, y); g.rotate(rot);
+  const f = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); f.addColorStop(0, '#ffa55a'); f.addColorStop(1, '#c9571a');
+  g.fillStyle = f; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.strokeStyle = '#5a2408'; g.lineWidth = r * .07; g.beginPath();
+  g.moveTo(-r, 0); g.lineTo(r, 0); g.moveTo(0, -r); g.lineTo(0, r); g.stroke();
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * r * .7, -r * .7); g.quadraticCurveTo(s * r * .15, 0, s * r * .7, r * .7); g.stroke(); }
+  g.restore();
+}
 
 function drawCourt(g, ball, net = 0) {
   g.clearRect(0, 0, 760, 900);
@@ -158,12 +200,13 @@ function drawCourt(g, ball, net = 0) {
   g.strokeStyle = '#ef4444'; g.lineWidth = 8; g.strokeRect(335, 180, 90, 70);
   g.strokeStyle = '#fff'; g.lineWidth = 3;
   for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(310 + i * 23, 265); g.lineTo(335 + i * 15, 355 + net); g.stroke(); }
-  if (ball) emoji(g, '🏀', ball.x, ball.y, ball.size, ball.rot);
+  if (ball) drawBasket(g, ball.x, ball.y, ball.size, ball.rot);
   g.strokeStyle = '#f97316'; g.lineWidth = 12; g.beginPath(); g.moveTo(305, 265); g.lineTo(455, 265); g.stroke();
 }
 async function basketball() {
   const r = await call('start', { game: 'basketball', bet }); round = r.round;
-  stage('5 бросков: бросайте в зелёной зоне', '<div class="zone"></div>');
+  playing = 'basketball';
+  stage('Бросайте, когда метка в зелёной зоне', '<div class="zone"></div>', ['Попадания', 0, 'hits'], ['Бросков', 5, 'left']);
   const v = view, g = $('#c').getContext('2d'), home = { x: 380, y: 780, size: 130, rot: 0 };
   let shots = 0, hits = 0;
   drawCourt(g, home);
@@ -177,11 +220,11 @@ async function basketball() {
       : { x: tx + Math.sign(off) * 220 * k, y: 210 - 130 * Math.sin(k * Math.PI) + 620 * k * k, size: 75 + 30 * k, rot: 9 - k * 6 }, hit ? Math.sin(k * Math.PI) * 35 : 0));
     if (hit) hits++;
     buzz(hit ? 'success' : 'error');
-    $('#info').textContent = `${hit ? '🔥 Есть!' : '💨 Мимо'}  ${hits} из ${shots}`;
+    $('#info').textContent = hit ? 'Точно в кольцо' : 'Мимо'; $('#hits').textContent = hits; $('#left').textContent = 5 - shots;
     if (shots < 5) { drawCourt(g, home); $('#go').disabled = false; return; }
     a.stop(); await sleep(Math.max(0, 3100 - (Date.now() - got)));
     const j = await call('finish', { round, score: hits });
-    if (v === view) { result(j.reward); $('#go').outerHTML = again('basketball()'); }
+    if (v === view) result(j.reward, 'basketball');
   };
 }
 
@@ -198,11 +241,12 @@ function drawLane(g, ball, down = [], k = 0) {
     const f = down.includes(i) ? k : 0, side = x < 380 || (x === 380 && i % 2) ? -1 : 1;
     g.globalAlpha = 1 - f * .7; drawPin(g, x + side * f * 130, y - Math.sin(f * Math.PI) * 60, side * f * 2.2); g.globalAlpha = 1;
   });
-  if (ball) { g.fillStyle = '#1e3a8a'; g.beginPath(); g.arc(ball.x, ball.y, ball.r, 0, 7); g.fill(); emoji(g, '⚪', ball.x + Math.cos(ball.rot) * ball.r * .4, ball.y + Math.sin(ball.rot) * ball.r * .4, ball.r * .35); }
+  if (ball) { g.fillStyle = '#1e3a8a'; g.beginPath(); g.arc(ball.x, ball.y, ball.r, 0, 7); g.fill(); g.fillStyle = '#0b1030'; for (const d of [0, .9, 1.8]) { g.beginPath(); g.arc(ball.x + Math.cos(ball.rot + d) * ball.r * .45, ball.y + Math.sin(ball.rot + d) * ball.r * .45, ball.r * .12, 0, 7); g.fill(); } }
 }
 async function bowling() {
   const r = await call('start', { game: 'bowling', bet }); round = r.round;
-  stage('Чем ближе к центру, тем больше кеглей', '<div class="zone"></div>');
+  playing = 'bowling';
+  stage('Чем ближе к центру, тем больше кеглей', '<div class="zone"></div>', ['Кегли', 0, 'pins'], ['Фишки', balance(), 'bal']);
   const v = view, g = $('#c').getContext('2d');
   drawLane(g, { x: 380, y: 800, r: 60, rot: 0 });
   const a = aim(v, () => 120);
@@ -213,21 +257,22 @@ async function bowling() {
     const down = PINS.map((p, i) => [Math.abs(p[0] - (380 + off * 4)), i]).sort((x, y) => x[0] - y[0]).slice(0, score).map(x => x[1]);
     await tween(v, 1200, k => drawLane(g, { x: 380 + off * 4 * k, y: 800 - 480 * k, r: 60 - 28 * k, rot: k * 20 }));
     await tween(v, 700, k => drawLane(g, { x: 380 + off * 4, y: 320 - 220 * k, r: 32 - 14 * k, rot: 20 + k * 8 }, down, k));
-    $('#info').textContent = score === 10 ? '💥 СТРАЙК!' : `Сбито кеглей: ${score}`;
+    $('#info').textContent = score === 10 ? 'Страйк' : 'Бросок сделан'; $('#pins').textContent = score;
     const j = await call('finish', { round, score });
-    if (v === view) { result(j.reward); $('#go').outerHTML = again('bowling()'); }
+    if (v === view) { await sleep(500); if (v === view) result(j.reward, 'bowling'); }
   };
 }
 
 async function match3() {
   const r = await call('start', { game: 'match3', bet }); round = r.round;
-  screen(`<p id="info"></p><div id="board"></div><div id="res"></div>`);
-  const v = view, N = 7, F = ['🍒', '🍋', '🍇', '🍏', '🫐'];
+  playing = 'match3';
+  screen(`${tiles(['Очки', 0, 'score'], ['Ходы', 20, 'moves'], ['Ставка', bet, 'st'])}<div id="board"></div><p class="sub">600 очков: ×1 · 1000: ×2 · 1500: ×3</p>`);
+  const v = view, N = 7, F = [0, 1, 2, 3, 4, 5];
   let sel = null, moves = 20, score = 0, busy = false;
   const place = (g, i) => { g.el.style.left = (i % N) * 100 / N + '%'; g.el.style.top = Math.floor(i / N) * 100 / N + '%'; };
   const make = f => {
     const el = document.createElement('div'), g = { f, el };
-    el.className = 'gem'; el.textContent = f; el.onclick = () => tap(b.indexOf(g));
+    el.className = 'gem'; el.innerHTML = GEMS[f]; el.onclick = () => tap(b.indexOf(g));
     $('#board').append(el); return g;
   };
   const rnd = () => F[Math.random() * F.length | 0];
@@ -242,7 +287,7 @@ async function match3() {
   let start = Array.from({ length: N * N }, rnd);
   for (let m; (m = found(start)).length;) m.forEach(i => start[i] = rnd());
   const b = start.map(make); b.forEach(place);
-  const info = () => $('#info').textContent = `Очки: ${score} · ходы: ${moves} · цель 600 / 1000 / 1500`;
+  const info = () => { if (v === view) { $('#score').textContent = score; $('#moves').textContent = moves; } };
   const swap = (i, j) => { [b[i], b[j]] = [b[j], b[i]]; place(b[i], i); place(b[j], j); };
   const tap = async i => {
     if (busy || !moves) return;
@@ -271,7 +316,7 @@ async function match3() {
     info(); busy = false;
     if (!moves) {
       const res = await call('finish', { round, score: Math.min(score, 20000) });
-      if (v === view) { result(res.reward); $('#res').innerHTML += again('match3()'); }
+      if (v === view) result(res.reward, 'match3');
     }
   };
   info();
@@ -279,8 +324,8 @@ async function match3() {
 
 function shop() {
   const items = [['classic', { title: 'Классическая' }], ...Object.entries(me.shop)];
-  screen(`<p>Темы меняют только внешний вид</p>` + items.map(([k, s]) =>
-    `<div><button onclick="pick('${k}')">${s.title} — ${me.skins.includes(k) ? (me.skin === k ? 'выбрана' : 'выбрать') : s.price + ' ⭐'}</button></div>`).join(''));
+  screen(`<h2>Темы</h2><p class="sub">Меняют только внешний вид</p>${items.map(([k, s]) => `<button class="card" data-k="${k}">${ICONS.theme}<span><b>${s.title}</b><small>${me.skins.includes(k) ? (me.skin === k ? 'Выбрана' : 'Нажмите, чтобы выбрать') : s.price + ' звёзд'}</small></span></button>`).join('')}`);
+  document.querySelectorAll('.card').forEach(c => c.onclick = () => pick(c.dataset.k));
 }
 async function pick(skin) {
   if (me.skins.includes(skin)) { await call('select', { skin }); return shop(); }

@@ -60,6 +60,17 @@ function settle(u, reward, bet) {
 
 const api = {
   me: u => profile(u),
+  top(u, { game }) {   // распределение лучших результатов всех игроков
+    if (!Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
+    const all = Object.values(db.users).map(x => x.best?.[game]).filter(Number.isInteger);
+    const mine = u.best?.[game] ?? null;
+    const step = { match3: 200, basketball: 1, bowling: 1 }[game], n = { match3: 12, basketball: 6, bowling: 11 }[game];
+    const bucket = v => Math.min(n - 1, Math.floor(v / step)), bars = Array(n).fill(0);
+    all.forEach(v => bars[bucket(v)]++);
+    const others = all.length - (mine === null ? 0 : 1);
+    return { bars, mine, at: mine === null ? -1 : bucket(mine), players: all.length,
+      better: mine === null || others < 1 ? null : Math.round(all.filter(v => v < mine).length / others * 100) };
+  },
   bonus(u) {
     if (Date.now() - (u.bonusAt || 0) < DAY) throw new Error('Бонус доступен раз в 24 часа');
     u.bonusAt = Date.now(); u.coins += BONUS; return profile(u);
@@ -84,6 +95,7 @@ const api = {
     if (!Number.isInteger(score) || score < 0 || score > MAX[r.game] || Date.now() - r.at < MIN_MS[r.game])
       throw new Error('Некорректный результат');
     u.round = null;   // раунд засчитывается один раз
+    u.best ||= {}; u.best[r.game] = Math.max(u.best[r.game] || 0, score);
     const reward = (REWARDS[r.game].find(([min]) => score >= min) || [0, 0])[1] * r.bet / ENTRY;
     settle(u, reward, r.bet);
     return { ...profile(u), reward };
