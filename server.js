@@ -14,21 +14,25 @@ const user = id => db.users[id] ||= { coins: START, bonusAt: 0, skins: ['classic
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
 const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, BETS = [10, 50, 100, 500];
-// админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. У них бесконечные фишки.
+// админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать фишки без ограничений.
 const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
 function stake(u, bet) {
   if (!BETS.includes(bet)) throw new Error('Недопустимая ставка');
-  if (u.admin) return;
   if (u.coins < bet) throw new Error('Не хватает фишек, дождитесь бонуса');
   u.coins -= bet;
 }
 const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
-  match3:     [[1500, 30], [1000, 20], [600, 10]],
+  match3:     [[2000, 30], [1400, 20], [800, 10]],
   basketball: [[5, 35], [4, 20], [3, 10], [2, 5]],
   bowling:    [[10, 30], [9, 15], [7, 10]],
+  tetris:     [[3000, 30], [1500, 20], [700, 10]],
+  g2048:      [[10000, 30], [5000, 20], [2500, 10]],
+  snake:      [[40, 30], [28, 20], [16, 10]],
+  mines:      [[51, 30], [35, 15], [24, 10]],
 };
-const MAX = { match3: 20000, basketball: 5, bowling: 10 };
-const MIN_MS = { match3: 5000, basketball: 3000, bowling: 500 };
+const MAX = { match3: 20000, basketball: 5, bowling: 10, tetris: 200000, g2048: 200000, snake: 400, mines: 51 };
+const MIN_MS = { match3: 5000, basketball: 3000, bowling: 500, tetris: 3000, g2048: 3000, snake: 1500, mines: 500 };
+const TAKE = 10000;   // сколько фишек админ берёт за раз
 const SKINS = { neon: { title: 'Неоновая тема', price: 25 }, gold: { title: 'Золотая тема', price: 50 } };
 
 // ---------- Telegram ----------
@@ -54,22 +58,22 @@ function auth(initData) {
 const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, shop: SKINS, entry: ENTRY });
 
 function settle(u, reward, bet) {
-  if (!u.admin) u.coins += reward;
+  u.coins += reward;
   reward > bet ? u.wins++ : reward < bet ? u.losses++ : 0;
 }
 
 const api = {
   me: u => profile(u),
-  top(u, { game }) {   // распределение лучших результатов всех игроков
-    if (!Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
-    const all = Object.values(db.users).map(x => x.best?.[game]).filter(Number.isInteger);
-    const mine = u.best?.[game] ?? null;
-    const step = { match3: 200, basketball: 1, bowling: 1 }[game], n = { match3: 12, basketball: 6, bowling: 11 }[game];
-    const bucket = v => Math.min(n - 1, Math.floor(v / step)), bars = Array(n).fill(0);
-    all.forEach(v => bars[bucket(v)]++);
-    const others = all.length - (mine === null ? 0 : 1);
-    return { bars, mine, at: mine === null ? -1 : bucket(mine), players: all.length,
-      better: mine === null || others < 1 ? null : Math.round(all.filter(v => v < mine).length / others * 100) };
+  top(u, { game }) {
+    if (game !== 'coins' && !Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
+    const val = x => game === 'coins' ? x.coins : x.best?.[game];
+    const all = Object.values(db.users).filter(x => Number.isInteger(val(x))).sort((a, b) => val(b) - val(a));
+    return { rows: all.slice(0, 20).map(x => ({ name: x.name || 'Игрок', v: val(x), me: x === u })),
+      place: all.indexOf(u) + 1, mine: val(u) ?? null, players: all.length };
+  },
+  take(u) {
+    if (!u.admin) throw new Error('Только для админов');
+    u.coins = Math.min(1e12, u.coins + TAKE); return profile(u);
   },
   bonus(u) {
     if (Date.now() - (u.bonusAt || 0) < DAY) throw new Error('Бонус доступен раз в 24 часа');
@@ -79,7 +83,7 @@ const api = {
     stake(u, bet);
     const roll = () => [crypto.randomInt(1, 7), crypto.randomInt(1, 7)];
     const me = roll(), bot = roll(), d = me[0] + me[1] - bot[0] - bot[1];
-    const reward = d > 0 ? bet * 2 : d === 0 ? bet : 0;
+    const reward = d > 0 ? bet * 2 : 0;
     settle(u, reward, bet);
     return { ...profile(u), me, bot, reward };
   },
@@ -130,6 +134,7 @@ http.createServer(async (req, res) => {
     if (!tgUser) return send(401, { error: 'Откройте игру из Telegram' });
     const u = user(tgUser.id);
     u.admin = ADMINS.has(String(tgUser.id));
+    u.name = String(tgUser.first_name || 'Игрок').slice(0, 24);
     const result = await api[name](u, body, tgUser);
     save(); send(200, result);
   } catch (e) { send(400, { error: e.message }); }

@@ -1,66 +1,67 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Игры</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Игротека</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg1:#0b0b0c;--bg2:#050505;--bg3:#000;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--mut:#9a9a9f;--a:#fff;--af:#000}
+:root{--bg1:#0b0b0c;--bg2:#000;--a:#fff;--af:#000;--fg:#fff;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--mut:#a2a2aa}
+.light{--card:rgba(255,255,255,.55);--line:rgba(0,0,0,.1);--mut:#55555e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100vh;background:radial-gradient(120% 60% at 0 20%,var(--bg1),transparent),linear-gradient(170deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-attachment:fixed;color:var(--fg,#fff);font:16px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-#game>*{animation:in .28s ease-out both}
-button{font:600 16px -apple-system,system-ui,sans-serif;color:var(--fg,#fff);border:0;background:rgba(127,127,127,.24);border-radius:14px;padding:15px 16px;transition:transform .1s,opacity .2s}
-button:active{transform:scale(.97)}button:disabled{opacity:.4}
-button.main{background:var(--a);color:var(--af)}
-button.wide{display:block;width:100%;max-width:380px;margin:10px auto}
-h1{font-size:34px;margin:10px 0 2px;letter-spacing:-.5px}h2{font-size:24px;margin:8px 0 18px}
-.sub{color:var(--mut);margin:0 0 18px}
-.stats{display:flex;gap:10px;margin:0 auto 14px;max-width:420px}
-.stat{flex:1;background:var(--card);border-radius:18px;padding:11px 4px}
-.stat small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
-.stat b{font-size:24px;font-variant-numeric:tabular-nums}
-.card{display:flex;align-items:center;gap:18px;width:100%;max-width:420px;margin:0 auto 12px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;font-weight:400}
-.card svg{width:56px;height:56px;flex:none}.card span{flex:1}.card b{display:block;font-size:20px;margin-bottom:3px}.card small{font-size:14px;color:var(--mut)}
-.card i{border-left:11px solid var(--fg,#fff);border-block:7px solid transparent}
-.row{display:flex;gap:8px;max-width:420px;margin:0 auto 12px}.row button{flex:1;background:var(--card);padding:12px 4px}.row button.on{background:rgba(255,255,255,.22)}
-#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(2,4,10,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
-#modal.show{display:flex}
-.sheet{width:100%;max-width:380px;border-radius:26px;padding:28px 22px 14px;background:linear-gradient(150deg,var(--bg1),var(--bg2));animation:in .25s ease-out}
-.sheet>svg{width:96px;height:96px;margin:4px 0 14px}.sheet p{opacity:.85;line-height:1.45}
-canvas{width:100%;max-width:min(380px,48vh);border-radius:20px;background:var(--card);display:block;margin:0 auto 8px}
-.bar{position:relative;height:12px;background:var(--card);border-radius:6px;margin:10px auto;max-width:380px;overflow:hidden}
-.zone{position:absolute;left:42%;width:16%;height:100%;background:#4ccf8a}.dot{position:absolute;width:6px;margin-left:-3px;height:100%;background:#fff}
-#board{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:auto;padding:0;background:var(--card);border-radius:20px;overflow:hidden}
-.gem{position:absolute;width:14.285%;height:14.285%;padding:4px;transition:left .22s,top .3s cubic-bezier(.35,1.35,.6,1),transform .2s,opacity .2s}
-.gem svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0006)}
-.gem.sel{transform:scale(1.18)}.gem.pop{transform:scale(.2) rotate(50deg);opacity:0}
-.dice{display:flex;justify-content:center;gap:14px;margin:8px}
-.banner{font-size:24px;font-weight:700;margin:10px;animation:in .3s}
-.hist{display:flex;align-items:flex-end;gap:5px;height:200px;max-width:420px;margin:26px auto 14px}
-.hist div{flex:1;background:var(--card);border-radius:6px 6px 0 0;min-height:10px;transform-origin:bottom;animation:grow .5s ease-out both}.hist div.me{background:#eceef2}
-@keyframes grow{from{transform:scaleY(0)}}
-.big{font-size:52px;font-weight:700}
-#toast{position:fixed;left:16px;right:16px;bottom:28px;background:#05070cee;padding:14px;border-radius:14px;transition:.3s;transform:translateY(200px);z-index:9}#toast.show{transform:none}
-.light{--card:rgba(0,0,0,.06);--line:rgba(0,0,0,.1);--mut:#5d5d63}
-.stat,.card,.sheet{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.28)}
-.card{transform:perspective(700px) rotateX(0);transition:transform .15s}.card:active{transform:perspective(700px) rotateX(9deg) scale(.98)}
-.card svg,.sheet>svg{animation:spin3d 5s ease-in-out infinite}
-@keyframes spin3d{0%,100%{transform:perspective(300px) rotateY(-28deg)}50%{transform:perspective(300px) rotateY(28deg)}}
-canvas{touch-action:none;background:linear-gradient(#14161c,#07080b)!important}
-#board{transform:perspective(900px) rotateX(10deg);transform-origin:bottom;box-shadow:0 22px 34px rgba(0,0,0,.45);touch-action:none}
-.cube{width:80px;height:80px;perspective:500px;margin:6px}
-.cube.hop{animation:hop 1.4s ease-out}
-@keyframes hop{30%{transform:translateY(-55px) scale(1.15)}60%{transform:translateY(0)}75%{transform:translateY(-14px)}}
-.in{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.15,.7,.25,1)}
-.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;border-radius:12px;background:linear-gradient(145deg,#fff,#c9ccd3);border:1px solid #9a9da6;backface-visibility:hidden}
-.face i{width:14px;height:14px;border-radius:50%;background:#101014;place-self:center;visibility:hidden}.face i.on{visibility:visible}
-.sw{width:56px;height:56px;border-radius:50%;flex:none;box-shadow:inset -8px -10px 16px #0008}
+body{margin:0;padding:14px 14px calc(24px + env(safe-area-inset-bottom));min-height:100vh;color:var(--fg);font:16px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;background:var(--bg2);overflow-x:hidden}
+#bg{position:fixed;inset:-40px;z-index:-1;background:linear-gradient(165deg,var(--bg1),var(--bg2) 75%);transition:transform .4s ease-out}
+#bg i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--a),transparent 68%);opacity:.16;animation:orbit 14s ease-in-out infinite alternate;will-change:transform}
+@keyframes orbit{to{transform:translate3d(60px,-80px,0) scale(1.25)}}
+@keyframes in{from{opacity:0;transform:perspective(700px) translate3d(0,26px,-120px) rotateX(-14deg)}}
+#game>*{animation:in .45s cubic-bezier(.2,.8,.2,1) backwards}
+button{font:600 16px -apple-system,system-ui,sans-serif;color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:15px;padding:14px 16px;transition:transform .12s,opacity .2s;touch-action:manipulation}
+button:active{transform:scale(.95)}button:disabled{opacity:.4}
+button.main{background:var(--a);color:var(--af);box-shadow:0 8px 24px -8px var(--a)}
+button.wide{display:block;width:100%;max-width:380px;margin:9px auto}
+h1{font-size:36px;margin:6px 0 2px;letter-spacing:-1px}h2{font-size:24px;margin:8px 0 16px}.sub{color:var(--mut);margin:0 0 14px}
+.stats{display:flex;gap:9px;margin:0 auto 12px;max-width:420px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 4px}
+.stat small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}.stat b{font-size:23px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:420px;margin:auto;perspective:900px}
+.tile{height:138px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 26px -10px #000a;animation:in .5s cubic-bezier(.2,.8,.2,1) backwards}
+.tile:active{transform:perspective(600px) rotateX(14deg) scale(.95)}
+.tile svg{width:62px;height:62px;filter:drop-shadow(0 8px 8px #0007);animation:turn 5s ease-in-out infinite}
+@keyframes turn{0%,100%{transform:perspective(260px) rotateY(-30deg) translateY(0)}50%{transform:perspective(260px) rotateY(30deg) translateY(-5px)}}
+#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}#modal.show{display:flex}
+.sheet{width:100%;max-width:380px;max-height:92vh;overflow:auto;border-radius:26px;padding:26px 20px 12px;background:linear-gradient(160deg,var(--bg1),var(--bg2));border:1px solid var(--line);animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.sheet>svg{width:96px;height:96px;animation:turn 4s ease-in-out infinite}
+.row{display:flex;gap:7px;max-width:420px;margin:0 auto 12px}.row button{flex:1;padding:11px 2px}.row button.on{background:var(--a);color:var(--af)}
+.tabs{overflow-x:auto}.tabs button{flex:none;padding:10px 14px}
+canvas{display:block;margin:0 auto 8px;border-radius:22px;touch-action:none}
+#gl{width:100%;max-width:min(400px,52vh);aspect-ratio:3/4;box-shadow:0 24px 40px -18px #000c}
+.flat{background:#0008;border:1px solid var(--line);box-shadow:0 24px 40px -18px #000c}
+#board{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:auto;background:#0006;border:1px solid var(--line);border-radius:20px;overflow:hidden;transform:perspective(900px) rotateX(11deg);transform-origin:bottom;box-shadow:0 24px 36px -14px #000c;touch-action:none}
+.gem{position:absolute;width:14.285%;height:14.285%;padding:4px;transition:left .22s,top .34s cubic-bezier(.35,1.4,.6,1),transform .2s,opacity .25s}
+.gem svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px #0008);pointer-events:none}
+.gem.sel{transform:scale(1.2)}.gem.pop{transform:scale(1.8) rotate(70deg);opacity:0}
+.dice{display:flex;justify-content:center;gap:22px;margin:12px}
+.cube{width:80px;height:80px;perspective:420px}.cube.hop{animation:hop 2.8s ease-in-out}
+@keyframes hop{22%{transform:translateY(-46px) scale(1.18)}48%{transform:translateY(0)}60%{transform:translateY(-18px)}72%{transform:translateY(0)}82%{transform:translateY(-5px)}}
+.in{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 2.8s cubic-bezier(.25,.6,.25,1);will-change:transform}
+.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;border-radius:13px;background:linear-gradient(145deg,#fff,#c4c8d1);border:1px solid #9a9da6;backface-visibility:hidden}
+.face i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555,#000);place-self:center;visibility:hidden}.face i.on{visibility:visible}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;max-width:400px;margin:0 auto 10px;border-radius:20px;background:#0007;touch-action:none;transform:perspective(900px) rotateX(9deg);transform-origin:bottom}
+.tiles div{aspect-ratio:1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:25px;color:#fff;background:#ffffff12}
+.tiles div.v{box-shadow:inset 0 2px 0 #fff6,inset 0 -5px 0 #0005}.tiles div.pop{animation:pop .22s}@keyframes pop{50%{transform:scale(1.14)}}
+.mines{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:400px;margin:0 auto 10px}
+.mines button{padding:0;aspect-ratio:1;border-radius:8px;box-shadow:inset 0 2px 0 #fff3,inset 0 -4px 0 #0005;background:#ffffff26}.mines button.open{background:#0005;box-shadow:inset 0 2px 5px #0008;animation:pop .2s}
+.list{max-width:420px;margin:auto}.list div{display:flex;gap:12px;align-items:center;padding:13px 15px;margin-bottom:7px;border-radius:15px;background:var(--card);border:1px solid var(--line);animation:in .4s backwards}
+.list div.me{border-color:var(--a)}.list b{width:28px}.list span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{height:86px;border-radius:18px;display:flex;align-items:flex-end;justify-content:center;padding:9px;font-weight:700;border:2px solid transparent;box-shadow:0 12px 22px -10px #000a}.sw.on{border-color:var(--a)}
+.bit{position:fixed;width:8px;height:13px;pointer-events:none;z-index:8;animation:fall 2s cubic-bezier(.3,.2,.6,1) forwards}@keyframes fall{to{transform:translate3d(var(--x),105vh,0) rotate3d(1,1,.3,900deg)}}
+#toast{position:fixed;left:16px;right:16px;bottom:28px;background:#000e;color:#fff;padding:14px;border-radius:14px;transition:.3s;transform:translateY(200px);z-index:9}#toast.show{transform:none}
 </style></head><body>
+<div id="bg"><i style="width:320px;height:320px;left:-60px;top:20px"></i><i style="width:260px;height:260px;right:-40px;top:42%;animation-delay:-5s"></i><i style="width:200px;height:200px;left:20%;bottom:0;animation-delay:-9s"></i></div>
 <div id="game"></div><div id="modal"></div><div id="toast"></div>
 <script>
 const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
 try { tg.disableVerticalSwipes?.(); } catch {}
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
-let me, bet = 10, round, view = 0, got = 0, playing = null;
-const buzz = t => tg.HapticFeedback?.notificationOccurred(t);
+let me, bet = 10, round, view = 0, got = 0, playing = null, sent = false;
+const buzz = t => tg.HapticFeedback?.notificationOccurred(t), tick = () => tg.HapticFeedback?.impactOccurred('light');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function toast(t) { $('#toast').textContent = t; $('#toast').className = 'show'; setTimeout(() => $('#toast').className = '', 2200); }
 async function call(name, data = {}) {
   const r = await fetch('/api/' + name, { method: 'POST', body: JSON.stringify({ ...data, initData: tg.initData }) });
@@ -69,277 +70,438 @@ async function call(name, data = {}) {
   if ('coins' in j) { me = j; got = Date.now(); }
   return j;
 }
-const balance = () => me.admin ? '∞' : me.coins;
-// все темы бесплатные: название, [три цвета фона], акцент
+
+// ---------- темы: название, верх фона, низ фона, акцент ----------
 const THEMES = {
-  mono: ['Чёрно-белая', ['#0b0b0c', '#050505', '#000000'], '#ffffff'],
-  paper: ['Светлая', ['#f4f4f2', '#ececea', '#e2e2df'], '#111111'],
-  ocean: ['Океан', ['#0b2a3f', '#0a1c33', '#081226'], '#4fd1ff'],
-  sunset: ['Закат', ['#3a1c2b', '#2a1430', '#170d26'], '#ff8a5c'],
-  forest: ['Лес', ['#102a1f', '#0c1f18', '#07130f'], '#6fe39a'],
-  neon: ['Неон', ['#1a0b3a', '#12062a', '#090318'], '#ff3da8'],
-  gold: ['Золото', ['#2a220f', '#1c170b', '#0f0c06'], '#f2c14e'],
-  ruby: ['Рубин', ['#330d16', '#220910', '#130509'], '#ff4d6d'],
-  violet: ['Аметист', ['#241442', '#190e30', '#0e081c'], '#b48cff'],
-  ice: ['Лёд', ['#1d2a36', '#141d27', '#0c1219'], '#bfe9ff'],
-  coffee: ['Кофе', ['#2c1f17', '#201610', '#120c09'], '#d9a877'],
-  lime: ['Лайм', ['#1b2208', '#121706', '#090b03'], '#c6f432'],
+  mono: ['Чёрно-белая', '#141416', '#000000', '#ffffff'], paper: ['Светлая', '#f7f7f5', '#dedee3', '#111114'],
+  ocean: ['Океан', '#0d3a5c', '#050b1c', '#4fd1ff'], sunset: ['Закат', '#6b2447', '#160a26', '#ff8a5c'],
+  forest: ['Лес', '#154a32', '#04100b', '#6fe39a'], neon: ['Неон', '#2b0b63', '#07021a', '#ff3da8'],
+  gold: ['Золото', '#4a3a10', '#0d0a03', '#ffce54'], ruby: ['Рубин', '#5c0f22', '#12040a', '#ff4d6d'],
+  violet: ['Аметист', '#3b1d73', '#0b0618', '#b48cff'], ice: ['Лёд', '#33536b', '#0a121a', '#c9efff'],
+  coffee: ['Кофе', '#4a3121', '#100a07', '#e0ac78'], lime: ['Лайм', '#2f3d09', '#070a02', '#c6f432'],
+  aurora: ['Сияние', '#0b5c58', '#1a0a3d', '#7cffcb'], lava: ['Лава', '#7a1f00', '#170300', '#ffb020'],
+  space: ['Космос', '#16163f', '#000005', '#8ea2ff'], sakura: ['Сакура', '#ffe3ee', '#f3b8cf', '#c2185b'],
+  mint: ['Мята', '#e2fff3', '#b4ecd8', '#00795c'], sky: ['Небо', '#e4f3ff', '#b7d8fb', '#1559c9'],
+  cyber: ['Киберпанк', '#002b36', '#21002b', '#f9f002'], steel: ['Сталь', '#3c424d', '#101216', '#dfe6f2'],
 };
+const LIGHT = ['paper', 'sakura', 'mint', 'sky'];
 let theme = 'mono';
 try { const t = localStorage.getItem('theme'); if (Object.hasOwn(THEMES, t)) theme = t; } catch {}
 function paint() {
-  const [, bg, a] = THEMES[theme], light = theme === 'paper', s = document.body.style;
-  bg.forEach((c, i) => s.setProperty('--bg' + (i + 1), c));
-  s.setProperty('--a', a); s.setProperty('--af', light ? '#fff' : '#000'); s.setProperty('--fg', light ? '#111' : '#fff');
+  const [, a, b, c] = THEMES[theme], light = LIGHT.includes(theme), s = document.body.style;
+  s.setProperty('--bg1', a); s.setProperty('--bg2', b); s.setProperty('--a', c);
+  s.setProperty('--af', light ? '#fff' : '#000'); s.setProperty('--fg', light ? '#121214' : '#fff');
   document.body.classList.toggle('light', light);
-  try { tg.setHeaderColor(bg[0]); tg.setBackgroundColor(bg[0]); } catch {}
+  try { tg.setHeaderColor(a); tg.setBackgroundColor(b); } catch {}
 }
+const parallax = (x, y) => $('#bg').style.transform = `translate3d(${x * 22}px,${y * 22}px,0)`;
+addEventListener('pointermove', e => parallax(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
+addEventListener('deviceorientation', e => { if (e.gamma != null) parallax(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30))); });
 
-// своя графика: камни и значки игр
-const svg = (body, box = 100) => `<svg viewBox="0 0 ${box} ${box}">${body}</svg>`;
+// ---------- значки и камни ----------
+const svg = b => `<svg viewBox="0 0 100 100">${b}</svg>`;
 const cut = (pts, c, top) => {
   const p = pts.split(' ');
-  const facets = p.map((a, i) => `<polygon points="${a} ${p[(i + 1) % p.length]} 50,50" fill="${i < p.length / 2 ? '#000' : '#fff'}" opacity="${[.05, .22, .38, .12][i % 4]}"/>`).join('');
-  return `<polygon points="${pts}" fill="${c}" stroke="#fff8" stroke-width="2" stroke-linejoin="round"/>${facets}<polygon points="${top}" fill="#fff" opacity=".45"/>`;
+  return `<polygon points="${pts}" fill="${c}" stroke="#fff9" stroke-width="2" stroke-linejoin="round"/>` + p.map((a, i) => `<polygon points="${a} ${p[(i + 1) % p.length]} 50,50" fill="${i < p.length / 2 ? '#000' : '#fff'}" opacity="${[.06, .25, .4, .14][i % 4]}"/>`).join('') + `<polygon points="${top}" fill="#fff" opacity=".5"/>`;
 };
 const GEMS = [
-  svg(cut('22,16 78,16 96,40 50,92 4,40', '#9fd8f5', '22,16 78,16 62,40 38,40') + '<path d="M4 40H96M38 40L50 92L62 40" stroke="#fff9" fill="none" stroke-width="2"/>'),
-  svg(cut('50,6 82,52 78,78 50,94 22,78 18,52', '#f2b825', '50,6 62,54 50,70 38,54')),
-  svg(cut('26,10 74,10 90,26 90,74 74,90 26,90 10,74 10,26', '#e23d6d', '30,28 70,28 72,58 28,42')),
-  svg(cut('30,6 70,6 82,18 82,82 70,94 30,94 18,82 18,18', '#52c443', '34,22 66,22 34,70')),
-  svg(cut('50,6 66,34 64,88 36,88 34,34', '#8a4fd8', '50,6 50,88 36,88 34,34') + cut('18,40 34,52 36,90 14,80', '#7138bd', '18,40 24,60 14,80') + cut('82,40 66,52 64,90 86,80', '#a06ae8', '82,40 76,62 66,52')),
-  svg(cut('50,6 90,28 90,72 50,94 10,72 10,28', '#2f73e0', '50,6 90,28 52,50 22,36')),
+  svg(cut('22,16 78,16 96,40 50,92 4,40', '#8fd6f8', '22,16 78,16 62,40 38,40')), svg(cut('50,6 82,52 78,78 50,94 22,78 18,52', '#f5b71c', '50,6 62,54 50,70 38,54')),
+  svg(cut('26,10 74,10 90,26 90,74 74,90 26,90 10,74 10,26', '#e62e65', '30,28 70,28 72,58 28,42')), svg(cut('30,6 70,6 82,18 82,82 70,94 30,94 18,82 18,18', '#3fbf38', '34,22 66,22 34,70')),
+  svg(cut('50,6 82,40 66,92 34,92 18,40', '#8e48e0', '50,6 66,40 50,56 34,40')), svg(cut('50,6 90,28 90,72 50,94 10,72 10,28', '#2370e6', '50,6 90,28 52,50 22,36')),
 ];
+const block = (x, y, c) => `<path d="M${x} ${y}h28v28h-28z" fill="${c}"/><path d="M${x} ${y}l7-7h28l-7 7z" fill="#fff" opacity=".55"/><path d="M${x + 28} ${y}l7-7v28l-7 7z" fill="#000" opacity=".35"/>`;
 const ICONS = {
   match3: GEMS[0],
-  basketball: svg('<circle cx="50" cy="50" r="42" fill="#e9782f"/><path d="M8 50H92M50 8V92M20 20C44 36 44 64 20 80M80 20C56 36 56 64 80 80" stroke="#6b2c0b" stroke-width="3.5" fill="none"/>'),
-  bowling: svg('<path d="M40 8c14 0 14 22 8 32 12 18 14 36 4 52H28C18 76 20 58 32 40 26 30 26 8 40 8z" fill="#f4f5f8"/><path d="M30 31h20" stroke="#e23d6d" stroke-width="6"/><circle cx="70" cy="70" r="24" fill="#3451b5"/><g fill="#0b1030"><circle cx="64" cy="62" r="3.5"/><circle cx="75" cy="60" r="3.5"/><circle cx="72" cy="71" r="3.5"/></g>'),
-  dice: svg('<rect x="14" y="14" width="72" height="72" rx="17" fill="#eef0f5" transform="rotate(-9 50 50)"/><g fill="#1b1830"><circle cx="32" cy="36" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="68" cy="64" r="7"/></g>'),
-  bonus: svg('<rect x="14" y="40" width="72" height="50" rx="8" fill="#e23d6d"/><rect x="8" y="28" width="84" height="18" rx="6" fill="#f25c86"/><path d="M50 28v62" stroke="#ffd56a" stroke-width="12"/><path d="M50 27C30 4 12 24 50 27 88 24 70 4 50 27z" fill="none" stroke="#ffd56a" stroke-width="7"/>'),
-  theme: svg('<path d="M50 8l12 27 30 3-23 20 7 30-26-16-26 16 7-30L8 38l30-3z" fill="#f2b825"/>'),
+  basketball: svg('<defs><radialGradient id="bb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffbd7a"/><stop offset="1" stop-color="#b94a0e"/></radialGradient></defs><circle cx="50" cy="50" r="43" fill="url(#bb)"/><path d="M7 50H93M50 7V93M20 20C45 36 45 64 20 80M80 20C55 36 55 64 80 80" stroke="#48200a" stroke-width="3" fill="none"/>'),
+  bowling: svg('<path d="M38 8c15 0 14 22 8 32 12 18 14 36 4 52H26C16 76 18 58 30 40 24 30 23 8 38 8z" fill="#f4f5f8"/><path d="M28 31h20" stroke="#e23d6d" stroke-width="6"/><circle cx="70" cy="70" r="25" fill="#3451b5"/><g fill="#0b1030"><circle cx="64" cy="61" r="4"/><circle cx="76" cy="60" r="4"/><circle cx="72" cy="72" r="4"/></g>'),
+  dice: svg('<g transform="rotate(-9 50 50)"><rect x="16" y="16" width="70" height="70" rx="16" fill="#aeb4c2"/><rect x="11" y="11" width="70" height="70" rx="16" fill="#f7f8fb"/><g fill="#15131f"><circle cx="28" cy="29" r="7"/><circle cx="46" cy="46" r="7"/><circle cx="64" cy="63" r="7"/></g></g>'),
+  tetris: svg(block(8, 30, '#8e48e0') + block(36, 30, '#8e48e0') + block(36, 58, '#f5b71c') + block(64, 58, '#2370e6')),
+  g2048: svg('<rect x="12" y="16" width="76" height="76" rx="16" fill="#a86a10"/><rect x="12" y="8" width="76" height="76" rx="16" fill="#f5b71c"/><text x="50" y="57" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="system-ui">2048</text>'),
+  snake: svg('<path d="M16 78C16 55 46 66 48 50S30 32 40 20s34-6 40 10" fill="none" stroke="#2f9e44" stroke-width="19" stroke-linecap="round"/><path d="M16 78C16 55 46 66 48 50S30 32 40 20s34-6 40 10" fill="none" stroke="#8ce99a" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="34" r="12" fill="#37b24d"/><circle cx="85" cy="31" r="3" fill="#000"/><circle cx="24" cy="24" r="10" fill="#e23d6d"/>'),
+  mines: svg('<circle cx="47" cy="58" r="33" fill="#23252d"/><circle cx="36" cy="46" r="10" fill="#fff" opacity=".28"/><path d="M62 30l12-14" stroke="#c9a06a" stroke-width="6" fill="none"/><path d="M80 4l3 10 10-2-8 8 6 8-11-3-6 9v-11l-10-3 10-4z" fill="#ffc53d"/>'),
+  bonus: svg('<rect x="14" y="40" width="72" height="50" rx="8" fill="#e23d6d"/><rect x="8" y="27" width="84" height="19" rx="6" fill="#ff6a92"/><path d="M50 27v63" stroke="#ffd56a" stroke-width="12"/><path d="M50 27C30 3 11 24 50 27 89 24 70 3 50 27z" fill="none" stroke="#ffd56a" stroke-width="7"/>'),
+  top: svg('<path d="M26 10h48v22c0 34-48 34-48 0z" fill="#ffc53d"/><path d="M26 18H10c0 20 10 26 20 26M74 18h16c0 20-10 26-20 26" stroke="#ffc53d" stroke-width="7" fill="none"/><path d="M44 54h12v20H44zM30 74h40v14H30z" fill="#c98e14"/>'),
+  theme: svg('<circle cx="50" cy="50" r="42" fill="#f1f3f8"/><circle cx="32" cy="36" r="9" fill="#e23d6d"/><circle cx="54" cy="27" r="9" fill="#f5b71c"/><circle cx="72" cy="44" r="9" fill="#3fbf38"/><circle cx="34" cy="62" r="9" fill="#2370e6"/><circle cx="62" cy="68" r="11" fill="#444a58"/>'),
 };
 const GAMES = {
-  match3: ['Три в ряд', 'Собирайте камни в линии', () => match3()],
-  basketball: ['Баскетбол', 'Пять бросков свайпом, 3D', () => basketball()],
-  bowling: ['Боулинг', 'Бросок свайпом по 3D-дорожке', () => bowling()],
-  dice: ['Кубики', 'Кто выбросит больше: вы или бот', () => dice()],
+  match3: ['Три в ряд', () => match3(), '800 очков ×1 · 1400 ×2 · 2000 ×3'],
+  basketball: ['Баскетбол', () => basketball(), '2 попадания ×0,5 · 3 ×1 · 4 ×2 · 5 ×3,5'],
+  bowling: ['Боулинг', () => bowling(), '7–8 кеглей ×1 · 9 ×1,5 · страйк ×3'],
+  dice: ['Кубики', () => dice(), 'Больше, чем у бота: ×2. Ничья в пользу бота'],
+  tetris: ['Тетрис', () => tetris(), '700 очков ×1 · 1500 ×2 · 3000 ×3'],
+  g2048: ['2048', () => g2048(), '2500 очков ×1 · 5000 ×2 · 10000 ×3'],
+  snake: ['Змейка', () => snake(), '16 яблок ×1 · 28 ×2 · 40 ×3'],
+  mines: ['Сапёр', () => mines(), '24 клетки ×1 · 35 ×1,5 · всё поле ×3'],
 };
 
+// ---------- окна и экраны ----------
 function modal(html) { $('#modal').innerHTML = `<div class="sheet">${html}</div>`; $('#modal').className = 'show'; }
 const close = () => $('#modal').className = '';
 const button = (text, main, fn) => { const id = 'b' + Math.random().toString(36).slice(2); setTimeout(() => $('#' + id)?.addEventListener('click', fn)); return `<button id="${id}" class="wide ${main ? 'main' : ''}">${text}</button>`; };
 function screen(html) { view++; close(); $('#game').innerHTML = html; tg.BackButton?.show(); scrollTo(0, 0); }
-
+const tiles = (...t) => `<div class="stats">${t.map(([n, v, id]) => `<div class="stat"><small>${n}</small><b id="${id}">${v}</b></div>`).join('')}</div>`;
+const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
 function back() {
   if ($('#modal').className) { close(); if (!playing) return; }
   if (!playing) return menu();
   const g = playing;
-  modal(`<h2>Выйти из игры?</h2><p>Раунд не засчитается, ставка ${me.admin ? '' : bet + ' '}сгорит.</p>` +
-    button('Продолжить', false, close) + button('Начать заново', false, () => { playing = null; GAMES[g][2](); }) + button('В меню', true, menu));
+  modal(`<h2>Пауза</h2><p class="sub">Если выйти, ставка ${bet} сгорит</p>` +
+    button('Продолжить', true, close) + button('Начать заново', false, () => { playing = null; GAMES[g][1](); }) + button('В меню', false, menu));
 }
 tg.BackButton?.onClick(back);
-
-const card = (id, icon, title, text) => `<button class="card" data-id="${id}">${icon}<span><b>${title}</b><small>${text}</small></span><i></i></button>`;
+const paused = () => $('#modal').className === 'show';
+function confetti() {
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('i'); c.className = 'bit';
+    c.style.cssText = `left:${Math.random() * 100}%;top:-20px;background:hsl(${Math.random() * 360},90%,62%);--x:${Math.random() * 160 - 80}px;animation-delay:${Math.random() * .6}s`;
+    document.body.append(c); setTimeout(() => c.remove(), 2800);
+  }
+}
+const tile = (id, icon, name, i) => `<button class="tile" data-id="${id}" style="animation-delay:${i * .045}s">${icon}<b>${name}</b></button>`;
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
-  $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Выберите игру</p>
-    <div class="stats"><div class="stat"><small>Фишки</small><b>${balance()}</b></div><div class="stat"><small>Победы</small><b>${me.wins}</b></div><div class="stat"><small>Поражения</small><b>${me.losses}</b></div></div>
-    ${Object.entries(GAMES).map(([id, g]) => card(id, ICONS[id], g[0], g[1])).join('')}
-    ${card('bonus', ICONS.bonus, 'Бонус дня', '+500 фишек раз в 24 часа')}${card('shop', ICONS.theme, 'Темы', '12 бесплатных тем')}`;
-  document.querySelectorAll('.card').forEach(c => c.onclick = () => c.dataset.id === 'bonus' ? bonus() : c.dataset.id === 'shop' ? shop() : intro(c.dataset.id));
+  const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000']] : [])];
+  $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Выберите игру</p>${tiles(['Фишки', me.coins, 'bal'], ['Победы', me.wins, 'w'], ['Поражения', me.losses, 'l'])}
+    <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, ICONS[id], g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, ICONS[id] || ICONS.bonus, n, i + 8)).join('')}</div>`;
+  const act = { bonus, top: () => leaderboard('coins'), theme: themes, take };
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => { tick(); (act[t.dataset.id] || (() => intro(t.dataset.id)))(); });
 }
-function intro(id) {
-  tg.BackButton?.show();
-  modal(`<h2>${GAMES[id][0]}</h2>${ICONS[id]}<p class="sub">Ставка</p><div class="row">${[10, 50, 100, 500].map(v => `<button data-v="${v}" class="${v === bet ? 'on' : ''}">${v}</button>`).join('')}</div>` +
-    button('Начать игру', true, () => GAMES[id][2]()) + (id === 'dice' ? '' : button('Рейтинг игроков', false, () => rating(id))) + button('Назад', false, menu));
-  document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { bet = +b.dataset.v; intro(id); });
-}
-async function rating(id) {
-  const j = await call('top', { game: id }), max = Math.max(1, ...j.bars);
-  screen(`<h2>Рейтинг: ${GAMES[id][0]}</h2><div class="hist">${j.bars.map((v, i) => `<div class="${i === j.at ? 'me' : ''}" style="height:${v / max * 100}%;animation-delay:${i * .03}s"></div>`).join('')}</div>
-    <div class="big">${j.mine ?? '—'}</div><p class="sub">${j.mine === null ? 'Сыграйте, чтобы попасть в рейтинг' : j.better === null ? 'Пока вы единственный игрок' : `Лучше, чем у ${j.better}%`}</p>
-    <p class="sub">Игроков: ${j.players}</p>`);
-}
+async function take() { await call('take'); buzz('success'); toast('+10 000 фишек'); menu(); }
 async function bonus() {
   const left = me.bonusIn - (Date.now() - got);
   if (left > 0) return toast(`Следующий бонус через ${Math.floor(left / 3600000)} ч ${Math.floor(left / 60000) % 60} мин`);
-  await call('bonus'); buzz('success'); toast('+500 фишек'); menu();
+  await call('bonus'); buzz('success'); confetti(); toast('+500 фишек'); menu();
+}
+function intro(id) {
+  tg.BackButton?.show();
+  modal(`<h2>${GAMES[id][0]}</h2>${ICONS[id]}<p class="sub">${GAMES[id][2]}</p><div class="row">${[10, 50, 100, 500].map(v => `<button data-v="${v}" class="${v === bet ? 'on' : ''}">${v}</button>`).join('')}</div>` +
+    button(`Играть за ${bet}`, true, () => GAMES[id][1]()) + (id === 'dice' ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
+  document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { bet = +b.dataset.v; intro(id); });
+}
+async function leaderboard(game) {
+  const j = await call('top', { game });
+  const names = { coins: 'Фишки', ...Object.fromEntries(Object.entries(GAMES).filter(([k]) => k !== 'dice').map(([k, g]) => [k, g[0]])) };
+  screen(`<h2>Топ игроков</h2><div class="row tabs">${Object.entries(names).map(([k, n]) => `<button data-g="${k}" class="${k === game ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * .04}s"><b>${['🥇', '🥈', '🥉'][i] || i + 1}</b><span>${esc(r.name)}</span><strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
+    <p class="sub">${j.place ? `Ваше место: ${j.place} из ${j.players}` : ''}</p>`);
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => leaderboard(b.dataset.g));
+}
+function themes() {
+  screen(`<h2>Темы</h2><p class="sub">${Object.keys(THEMES).length} бесплатных</p><div class="grid">${Object.entries(THEMES).map(([k, [n, a, b, c]]) =>
+    `<button class="sw ${k === theme ? 'on' : ''}" data-k="${k}" style="background:radial-gradient(circle at 70% 25%,${c} 0 13px,transparent 40px),linear-gradient(160deg,${a},${b});color:${LIGHT.includes(k) ? '#111' : '#fff'}">${n}</button>`).join('')}</div>`);
+  document.querySelectorAll('.sw').forEach(s => s.onclick = () => { theme = s.dataset.k; try { localStorage.setItem('theme', theme); } catch {} paint(); const y = scrollY; themes(); scrollTo(0, y); });
 }
 function result(paid, id) {
   playing = null;
   const win = paid > bet;
+  if (win) confetti();
   buzz(win ? 'success' : paid === bet ? 'warning' : 'error');
-  modal(`<h2>${win ? 'Победа' : paid === bet ? 'Ничья' : 'Раунд окончен'}</h2>${ICONS[id]}
-    <div class="stats"><div class="stat"><small>Ставка</small><b>${bet}</b></div><div class="stat"><small>Выплата</small><b>${paid}</b></div><div class="stat"><small>Баланс</small><b>${balance()}</b></div></div>` +
-    button('Сыграть ещё', true, () => GAMES[id][2]()) + button('В меню', false, menu));
+  modal(`<h2>${win ? 'Победа' : paid === bet ? 'Ставка вернулась' : 'Раунд окончен'}</h2>${ICONS[id]}${tiles(['Ставка', bet, 'r1'], ['Выплата', paid, 'r2'], ['Баланс', me.coins, 'r3'])}` +
+    button('Сыграть ещё', true, () => GAMES[id][1]()) + button('В меню', false, menu));
 }
-const tiles = (...t) => `<div class="stats">${t.map(([n, v, id]) => `<div class="stat"><small>${n}</small><b id="${id}">${v}</b></div>`).join('')}</div>`;
-
-// ---------- маленький 3D-движок на canvas ----------
-const W = 760, H = 1000, CAM = { y: 2.3, z: -3.6, f: 900, horizon: 330 };
-const P = (x, y, z) => { const k = CAM.f / (z - CAM.z); return [W / 2 + x * k, CAM.horizon + (CAM.y - y) * k, k]; };
-const path = (g, pts) => { g.beginPath(); pts.forEach((p, i) => { const q = P(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); };
-const poly = (g, pts, fill) => { path(g, pts); g.closePath(); g.fillStyle = fill; g.fill(); };
-const line = (g, pts, color, w) => { path(g, pts); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
-function shadow(g, x, z, r, a = .45) {
-  const [sx, sy, k] = P(x, 0, z);
-  g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.ellipse(sx, sy, r * k, r * k * .3, 0, 0, 7); g.fill();
+async function begin(game) {
+  const r = await call('start', { game, bet });
+  round = r.round; playing = game; sent = false;
 }
-// шар: объёмная заливка плюс линии или отверстия, вращающиеся в пространстве
-function sphere(g, x, y, z, r, spin, colors, kind) {
-  const [sx, sy, k] = P(x, y, z), R = r * k;
-  const f = g.createRadialGradient(sx - R * .4, sy - R * .45, R * .05, sx, sy, R);
-  f.addColorStop(0, colors[0]); f.addColorStop(.6, colors[1]); f.addColorStop(1, colors[2]);
-  g.fillStyle = f; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill();
-  const rot = ([a, b, c]) => { const s = Math.sin(spin), o = Math.cos(spin); return [a, b * o - c * s, b * s + c * o]; };
-  if (kind === 'seams') {
-    g.strokeStyle = '#3a1604'; g.lineWidth = R * .045;
-    const rings = [t => [Math.cos(t), Math.sin(t), 0], t => [0, Math.cos(t), Math.sin(t)],
-      t => [.62, .785 * Math.cos(t), .785 * Math.sin(t)], t => [-.62, .785 * Math.cos(t), .785 * Math.sin(t)]];
-    for (const ring of rings) {
-      g.beginPath(); let pen = false;
-      for (let i = 0; i <= 48; i++) {
-        const [a, b, c] = rot(ring(i / 48 * Math.PI * 2));
-        if (c > 0) { pen = false; continue; }
-        pen ? g.lineTo(sx + a * R, sy - b * R) : g.moveTo(sx + a * R, sy - b * R); pen = true;
-      }
-      g.stroke();
-    }
-  } else {
-    for (const h of [[-.18, .5, -.85], [.18, .5, -.85], [0, .18, -.98]]) {
-      const [a, b, c] = rot(h);
-      if (c < 0) { g.fillStyle = '#000b'; g.beginPath(); g.ellipse(sx + a * R, sy - b * R, R * .09, R * .09 * -c, 0, 0, 7); g.fill(); }
-    }
-  }
+async function finish(game, score, v) {
+  if (sent || v !== view) return;
+  sent = true; playing = null;
+  await sleep(Math.max(0, 3200 - (Date.now() - got)));
+  const j = await call('finish', { round, score });
+  if (v === view) result(j.reward, game);
 }
-// кегля: тело вращения из дисков, умеет падать
-const PROFILE = [[0, .07], [.06, .1], [.16, .125], [.28, .105], [.38, .055], [.44, .048], [.5, .07], [.55, .062], [.59, .02]];
-function pin(g, x, z, fall = 0, side = 1) {
-  const a = fall * 1.55 * side, bx = x + side * fall * .35, lift = Math.sin(fall * Math.PI) * .25;
-  shadow(g, bx, z, .14, .35);
-  for (let i = 0; i <= 40; i++) {
-    const h = i / 40 * .59, S = 1.5;
-    let n = 1; while (PROFILE[n][0] < h && n < PROFILE.length - 1) n++;
-    const [h0, r0] = PROFILE[n - 1], [h1, r1] = PROFILE[n], r = r0 + (r1 - r0) * (h - h0) / (h1 - h0);
-    const [sx, sy, k0] = P(bx + Math.sin(a) * h * S, lift + Math.cos(a) * h * S + fall * .08, z), k = k0 * S;
-    const red = (h > .39 && h < .415) || (h > .44 && h < .465);
-    const f = g.createLinearGradient(sx - r * k, 0, sx + r * k, 0);
-    f.addColorStop(0, red ? '#7d0f1c' : '#8d929c'); f.addColorStop(.35, red ? '#ff4d5e' : '#fff'); f.addColorStop(1, red ? '#6b0b16' : '#6f747e');
-    g.fillStyle = f; g.beginPath(); g.ellipse(sx, sy, r * k, r * k * .45, a, 0, 7); g.fill();
-  }
-}
-const accent = () => THEMES[theme][2];
-
-// свайп: снизу вверх, направление пальца задаёт прицел, длина задаёт силу
-function swipe(canvas, onDrag, onThrow) {
+// жесты: свайп в четыре стороны или касание
+function gestures(el, swipe, tap) {
   let s = null;
-  const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  const read = e => { const [x, y] = at(e); return { aim: (x - s[0]) / (W * .3), power: (s[1] - y) / (H * .42) }; };
-  canvas.onpointerdown = e => { s = at(e); canvas.setPointerCapture(e.pointerId); };
-  canvas.onpointermove = e => { if (s) onDrag(read(e)); };
-  canvas.onpointerup = e => { if (!s) return; const t = read(e); s = null; if (t.power > .15) onThrow(t); else onDrag(null); };
-  canvas.onpointercancel = () => { s = null; onDrag(null); };
-}
-function tween(v, ms, draw) {
-  return new Promise(done => {
-    const t0 = performance.now();
-    const step = t => { if (v !== view) return; const k = Math.max(0, Math.min(1, (t - t0) / ms)); draw(k); k < 1 ? requestAnimationFrame(step) : done(); };
-    requestAnimationFrame(step);
-  });
-}
-function arrow(g, t) {
-  if (!t) return;
-  const good = Math.abs(t.power - .75) <= .2;
-  g.strokeStyle = good ? '#3ddc84' : accent(); g.lineWidth = 10; g.lineCap = 'round'; g.setLineDash([4, 26]);
-  g.beginPath(); g.moveTo(W / 2, H - 150); g.lineTo(W / 2 + t.aim * 220, H - 150 - Math.max(0, Math.min(1.3, t.power)) * 360); g.stroke(); g.setLineDash([]);
-}
-const stage = (title, a, b) => screen(`${tiles(a, b, ['Ставка', bet, 'st'])}<p class="sub" id="info">${title}</p><canvas id="c" width="${W}" height="${H}"></canvas>`);
-
-const RIM = { y: 2.25, z: 2.2, r: .42 }, HOME = { x: 0, y: .75, z: -.6 };
-function court(g, ball, spin, shake = 0) {
-  g.clearRect(0, 0, W, H);
-  poly(g, [[-4, 0, -2], [4, 0, -2], [4, 0, 6], [-4, 0, 6]], '#ffffff0d');
-  for (let x = -4; x <= 4; x += .8) line(g, [[x, 0, -2], [x, 0, 6]], '#ffffff18', 2);
-  for (let z = -1; z <= 6; z += 1) line(g, [[-4, 0, z], [4, 0, z]], '#ffffff12', 2);
-  line(g, Array.from({ length: 33 }, (_, i) => [Math.cos(i / 32 * Math.PI) * 2, 0, 3.4 - Math.sin(i / 32 * Math.PI) * 2]), '#ffffff66', 4);
-  line(g, [[0, 0, 3.4], [0, 2, RIM.z + RIM.r + .06]], '#555b66', 16);
-  const z = RIM.z + RIM.r + .04;
-  poly(g, [[-.95, 2, z], [.95, 2, z], [.95, 3.2, z], [-.95, 3.2, z]], '#ffffff2b');
-  line(g, [[-.95, 2, z], [.95, 2, z], [.95, 3.2, z], [-.95, 3.2, z], [-.95, 2, z]], '#fff', 5);
-  line(g, [[-.34, 2.28, z], [.34, 2.28, z], [.34, 2.72, z], [-.34, 2.72, z], [-.34, 2.28, z]], accent(), 5);
-  const ring = (y, r, from, to) => Array.from({ length: 25 }, (_, i) => { const a = from + (to - from) * i / 24; return [Math.cos(a) * r, y, RIM.z + Math.sin(a) * r]; });
-  const half = front => {
-    const [a, b] = front ? [Math.PI, Math.PI * 2] : [0, Math.PI];
-    for (let i = 0; i <= 6; i++) { const t = a + (b - a) * i / 6; line(g, [[Math.cos(t) * RIM.r, RIM.y, RIM.z + Math.sin(t) * RIM.r], [Math.cos(t + .25) * .22, RIM.y - .5 - shake, RIM.z + Math.sin(t + .25) * .22]], '#ffffffaa', 2); }
-    line(g, ring(RIM.y - .5 - shake, .22, a, b), '#ffffff88', 2);
-    line(g, ring(RIM.y, RIM.r, a, b), '#ff6a1a', 10);
+  el.onpointerdown = e => { s = [e.clientX, e.clientY]; };
+  el.onpointerup = e => {
+    if (!s) return;
+    const dx = e.clientX - s[0], dy = e.clientY - s[1]; s = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return tap?.();
+    swipe(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
   };
-  half(false);
-  shadow(g, ball.x, ball.z, .27);
-  const behind = ball.z > RIM.z - .05;
-  if (behind) { sphere(g, ball.x, ball.y, ball.z, .27, spin, ['#ffb36b', '#e4701f', '#7a2f08'], 'seams'); half(true); }
-  else { half(true); sphere(g, ball.x, ball.y, ball.z, .27, spin, ['#ffb36b', '#e4701f', '#7a2f08'], 'seams'); }
 }
+
+// ====================== 3D на WebGL ======================
+const M = {
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; },
+  id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+  t(x, y, z) { const m = M.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  s(x, y = x, z = x) { const m = M.id(); m[0] = x; m[5] = y; m[10] = z; return m; },
+  rot(x, y, z, a) { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return new Float32Array([t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]); },
+  proj(f, asp, n, fa) { return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]); },
+  all: (...m) => m.reduce(M.mul),
+};
+let G = null;
+function engine() {
+  if (G) return G;
+  const canvas = document.createElement('canvas'); canvas.id = 'gl'; canvas.width = 720; canvas.height = 960;
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 p,n;uniform mat4 M,V;varying vec3 N,W,L;
+    void main(){vec4 w=M*vec4(p,1.);W=w.xyz;L=p;N=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;gl_Position=V*w;}`));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec3 N,W,L;uniform vec3 C,E,A,BG;uniform float alpha;uniform int mode;
+    float hash(float x){return fract(sin(x*91.7)*437.5);}
+    void main(){
+      vec3 c=C;float gloss=.35;
+      if(mode==1){ // мяч: швы и пупырышки
+        float d=min(min(abs(L.x),abs(L.y)),abs(abs(L.x)-.62-.0*L.y));
+        c*=.93+.07*sin(L.x*70.)*sin(L.y*70.)*sin(L.z*70.);
+        if(d<.028) c=vec3(.12,.05,.02); gloss=.18;}
+      if(mode==2){ // паркет
+        float i=floor(W.x*7.);c*=.8+.28*hash(i);c*=.94+.06*sin(W.z*9.+hash(i)*30.+sin(W.x*60.));
+        if(fract(W.x*7.)<.035) c*=.6; gloss=.9;}
+      if(mode==3){ if((L.y>.40&&L.y<.425)||(L.y>.45&&L.y<.475)) c=vec3(.85,.08,.14); gloss=.8;}
+      if(mode==4){gl_FragColor=vec4(c,alpha);return;}
+      if(mode==5){gl_FragColor=vec4(c,alpha*(1.-smoothstep(.2,1.,length(L.xz))));return;}
+      vec3 n=normalize(N),v=normalize(E-W),l=normalize(vec3(-.45,.85,-.35));
+      if(dot(n,v)<0.)n=-n;
+      float d=max(dot(n,l),0.),hemi=.5+.5*n.y;
+      float s=pow(max(dot(n,normalize(l+v)),0.),48.)*gloss;
+      float rim=pow(1.-max(dot(n,v),0.),3.);
+      vec3 col=c*(.22+.28*hemi+.72*d)+s+A*rim*.35;
+      col=mix(col,BG,clamp((length(E-W)-6.)/9.,0.,.85));
+      gl_FragColor=vec4(col,alpha);}`));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const loc = n => gl.getUniformLocation(pr, n), U = Object.fromEntries(['M', 'V', 'C', 'E', 'A', 'BG', 'alpha', 'mode'].map(n => [n, loc(n)]));
+  const ap = gl.getAttribLocation(pr, 'p'), an = gl.getAttribLocation(pr, 'n');
+  gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(an);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  // поверхность по функции (u,v) -> [точка, нормаль]
+  const mesh = (nu, nv, f) => {
+    const data = [], idx = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) data.push(...f(i / nu, j / nv));
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const vb = gl.createBuffer(), ib = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    return { vb, ib, n: idx.length };
+  };
+  const TAU = Math.PI * 2;
+  const sphere = mesh(40, 28, (u, v) => { const a = u * TAU, b = v * Math.PI, p = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; return [...p, ...p]; });
+  const PROFILE = [[0, 0], [0, .07], [.06, .1], [.16, .128], [.26, .115], [.37, .058], [.43, .046], [.5, .07], [.55, .066], [.585, .04], [.6, 0]];
+  const pin = mesh(28, PROFILE.length - 1, (u, v) => {
+    const i = Math.round(v * (PROFILE.length - 1)), [y, r] = PROFILE[i], [y0, r0] = PROFILE[Math.max(0, i - 1)], [y1, r1] = PROFILE[Math.min(PROFILE.length - 1, i + 1)];
+    const dy = y1 - y0, dr = r1 - r0, l = Math.hypot(dy, dr), a = u * TAU;
+    return [Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(a) * dy / l, -dr / l, Math.sin(a) * dy / l];
+  });
+  const plane = mesh(1, 1, (u, v) => [u * 2 - 1, 0, v * 2 - 1, 0, 1, 0]);
+  const wall = mesh(1, 1, (u, v) => [u * 2 - 1, v * 2 - 1, 0, 0, 0, -1]);
+  const cyl = mesh(16, 1, (u, v) => { const a = u * TAU; return [Math.cos(a), v, Math.sin(a), Math.cos(a), 0, Math.sin(a)]; });
+  const torus = r => mesh(48, 10, (u, v) => { const a = u * TAU, b = v * TAU, k = 1 + r * Math.cos(b); return [Math.cos(a) * k, r * Math.sin(b), Math.sin(a) * k, Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; });
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  G = {
+    canvas, gl, sphere, pin, plane, wall, cyl, rim: torus(.055), ring: torus(.012), rgb,
+    frame(eye, pitch, fov = 2.1) {
+      const [, top, bottom, accent] = THEMES[theme], bg = rgb(bottom).map((c, i) => c * .5 + rgb(top)[i] * .15);
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true);
+      gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.V, false, M.all(M.proj(fov, canvas.width / canvas.height, .1, 40), M.rot(1, 0, 0, pitch), M.s(1, 1, -1), M.t(-eye[0], -eye[1], -eye[2])));
+      gl.uniform3fv(U.E, eye); gl.uniform3fv(U.A, rgb(accent)); gl.uniform3fv(U.BG, bg);
+    },
+    draw(m, model, color, mode = 0, alpha = 1) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+      gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(an, 3, gl.FLOAT, false, 24, 12);
+      gl.uniformMatrix4fv(U.M, false, model); gl.uniform3fv(U.C, typeof color === 'string' ? rgb(color) : color);
+      gl.uniform1i(U.mode, mode); gl.uniform1f(U.alpha, alpha);
+      gl.depthMask(alpha >= 1 && mode !== 5);
+      gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+      gl.depthMask(true);
+    },
+    shadow(x, z, r, a = .6) { this.draw(plane, M.all(M.t(x, .004, z), M.s(r, 1, r)), '#000000', 5, a); },
+    // стержень между двумя точками
+    rod(a, b, r, color, alpha = 1) {
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), ax = [d[2], 0, -d[0]], al = Math.hypot(...ax);
+      const turn = al < 1e-6 ? (d[1] < 0 ? M.rot(1, 0, 0, Math.PI) : M.id()) : M.rot(ax[0] / al, 0, ax[2] / al, Math.acos(d[1] / l));
+      this.draw(cyl, M.all(M.t(...a), turn, M.s(r, l, r)), color, 0, alpha);
+    },
+    clearDepth() { gl.clear(gl.DEPTH_BUFFER_BIT); },
+  };
+  return G;
+}
+function loop(v, frame) {
+  let last = performance.now();
+  const step = t => { if (v !== view) return; const dt = Math.min(.033, (t - last) / 1000); last = t; if (!document.hidden && !paused()) frame(dt, t / 1000); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// свайп-бросок: направление задаёт прицел, длина задаёт силу
+function thrower(canvas, drag, go) {
+  let s = null;
+  const read = e => { const r = canvas.getBoundingClientRect(); return { aim: (e.clientX - s[0]) / (r.width * .3), power: (s[1] - e.clientY) / (r.height * .42) }; };
+  canvas.onpointerdown = e => { s = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointermove = e => { if (s) drag(read(e)); };
+  canvas.onpointerup = e => { if (!s) return; const t = read(e); s = null; drag(null); if (t.power > .15) go(t); };
+  canvas.onpointercancel = () => { s = null; drag(null); };
+}
+function stage(title, a, b) {
+  screen(`${tiles(a, b, ['Ставка', bet, 'st'])}<p class="sub" id="info">${title}</p><div id="slot"></div>`);
+  const e = engine(); $('#slot').append(e.canvas); return e;
+}
+
+// ---------- баскетбол ----------
+const RIM = [0, 2.2, 2.3], R = .4, BR = .24;
 async function basketball() {
-  const r = await call('start', { game: 'basketball', bet }); round = r.round;
-  playing = 'basketball';
-  stage('Проведите пальцем снизу вверх к кольцу', ['Попадания', 0, 'hits'], ['Бросков', 5, 'left']);
-  const v = view, c = $('#c'), g = c.getContext('2d'); let shots = 0, hits = 0, busy = false;
-  court(g, HOME, 0);
-  swipe(c, t => { if (!busy) { court(g, HOME, 0); arrow(g, t); } }, async t => {
-    if (busy) return;
-    busy = true; shots++;
-    const hit = Math.abs(t.aim) <= .17 && Math.abs(t.power - .75) <= .2;
-    const end = hit ? { x: t.aim * .5, y: 2.45, z: RIM.z } : { x: t.aim * 2.2, y: 2.45 + (t.power - .75) * 1.6, z: RIM.z + (t.power - .75) * 2.4 };
-    const lerp = (a, b, k) => a + (b - a) * k;
-    await tween(v, 900, k => court(g, { x: lerp(0, end.x, k), y: lerp(HOME.y, end.y, k) + Math.sin(k * Math.PI) * 1.5, z: lerp(HOME.z, end.z, k) }, k * 11));
-    await tween(v, 650, k => court(g, hit ? { x: end.x * (1 - k), y: end.y - (end.y - .27) * k * k, z: RIM.z }
-      : { x: end.x + (end.x || .3) * k, y: Math.max(.27, end.y * (1 - k * k) + Math.sin(k * Math.PI) * .6), z: end.z - k * 1.8 }, 11 + k * 5, hit ? Math.sin(k * Math.PI * 3) * .07 : 0));
-    if (hit) hits++;
-    buzz(hit ? 'success' : 'error');
-    $('#info').textContent = hit ? 'Точно в кольцо' : Math.abs(t.aim) > .17 ? 'Мимо: цельтесь ровнее' : t.power < .75 ? 'Недолёт' : 'Перелёт';
-    $('#hits').textContent = hits; $('#left').textContent = 5 - shots;
-    if (shots < 5) { busy = false; return court(g, HOME, 0); }
-    await sleep(Math.max(0, 3100 - (Date.now() - got)));
-    const j = await call('finish', { round, score: hits });
-    if (v === view) result(j.reward, 'basketball');
+  if (!engine()) return toast('Это устройство не поддерживает 3D');
+  await begin('basketball');
+  const g = stage('Проведите пальцем снизу вверх к кольцу', ['Попадания', 0, 'hits'], ['Бросков', 5, 'left']), v = view;
+  const home = [0, 1.3, -.5];
+  let shots = 0, hits = 0, clock = 0, ball = [...home], spin = 0, fly = null, net = 0, shake = 0, trail = [], camx = 0, idle = 0;
+  const hoopX = (t, n) => n >= 2 ? Math.sin(t * 1.3) * .36 : 0;
+  thrower(g.canvas, () => {}, t => {
+    if (fly || shots >= 5) return;
+    shots++; tick();
+    const hx = hoopX(clock + 1.05, shots - 1), dx = t.aim * 1.9 - hx, off = Math.abs(dx);
+    const hit = off <= .22 && Math.abs(t.power - .75) <= .13;
+    const end = hit ? [hx + dx * .2, RIM[1] + .12, RIM[2]] : [t.aim * 1.9, RIM[1] + .1 + (t.power - .75) * 1.4, RIM[2] + (t.power - .75) * 2.2];
+    // касание кольца или щита, если бросок был рядом
+    const clank = !hit && off < .8 && Math.abs(t.power - .75) < .36;
+    if (clank) { end[0] = hx + Math.sign(dx || Math.random() - .5) * Math.min(R, off); end[1] = RIM[1] + .14; end[2] = RIM[2] + Math.sign(t.power - .75) * R; }
+    fly = { t: 0, hit, clank, end, miss: t, off, hx };
+  });
+  const settle = () => {
+    if (fly.hit) hits++;
+    buzz(fly.hit ? 'success' : 'error');
+    set('info', fly.hit ? (fly.off < .08 ? 'Чистое попадание!' : 'Есть!') : fly.clank ? 'Дужка!' : fly.off > .22 ? 'Мимо' : fly.miss.power < .75 ? 'Недолёт' : 'Перелёт');
+    set('hits', hits); set('left', 5 - shots);
+    fly = null; ball = [...home]; trail = [];
+    if (shots >= 5) finish('basketball', hits, v);
+  };
+  loop(v, (dt, time) => {
+    clock = time;
+    const X = fly ? fly.hx : hoopX(time, shots);
+    if (fly) {
+      fly.t += dt;
+      const k = Math.min(1, fly.t / 1.05), e = fly.end;
+      spin -= dt * 9;
+      if (k < 1) ball = [home[0] + (e[0] - home[0]) * k, home[1] + (e[1] - home[1]) * k + Math.sin(k * Math.PI) * 1.25, home[2] + (e[2] - home[2]) * k];
+      else {
+        const u = fly.t - 1.05;
+        if (fly.hit) {
+          if (u < .05) net = 1;
+          ball = [fly.hx + (e[0] - fly.hx) * Math.max(0, 1 - u * 5), Math.max(BR, e[1] - 4.5 * u * u), e[2]];
+        } else {
+          if (fly.clank && u < .05) shake = 1;
+          const side = Math.sign(e[0] - fly.hx || 1), up = fly.clank ? 2.1 : .4;
+          ball = [e[0] + side * u * (fly.clank ? .9 : 1.1), Math.max(BR, e[1] + up * u - 5 * u * u), e[2] - u * (fly.clank ? 1.3 : .6)];
+        }
+        if (u > .85) settle();
+      }
+      if (fly) { trail.push([...ball]); if (trail.length > 9) trail.shift(); }
+    } else idle = time;
+    net *= Math.pow(.04, dt); shake *= Math.pow(.02, dt);
+    camx += (ball[0] * .18 - camx) * Math.min(1, dt * 5);
+    const y = RIM[1] + Math.sin(time * 40) * shake * .035, z = RIM[2], breathe = Math.sin(time * .9) * .05;
+    g.frame([camx + breathe, 2.5, -3.4], .07);
+    const accent = THEMES[theme][3];
+    g.draw(g.plane, M.all(M.t(0, 0, 2), M.s(4.5, 1, 6)), '#9a5a2c', 2, 1);
+    for (const [r, cz] of [[1.5, 1.9], [.55, 1.9]]) g.draw(g.ring, M.all(M.t(0, .006, cz), M.s(r, .3, r)), '#ffffff', 4);
+    // стойка, щит, кольцо и сетка
+    g.rod([X, 0, z + 1.1], [X, 2.5, z + 1.1], .09, '#3d424d'); g.rod([X, 2.45, z + 1.1], [X, 2.55, z + R + .1], .06, '#3d424d');
+    const bz = z + R + .09;
+    for (const [a, b] of [[[-1, 1.95], [1, 1.95]], [[1, 1.95], [1, 3.15]], [[1, 3.15], [-1, 3.15]], [[-1, 3.15], [-1, 1.95]]]) g.rod([a[0] + X, a[1], bz], [b[0] + X, b[1], bz], .028, '#ffffff');
+    for (const [a, b] of [[[-.34, 2.2], [.34, 2.2]], [[.34, 2.2], [.34, 2.65]], [[.34, 2.65], [-.34, 2.65]], [[-.34, 2.65], [-.34, 2.2]]]) g.rod([a[0] + X, a[1], bz - .01], [b[0] + X, b[1], bz - .01], .02, accent);
+    g.draw(g.rim, M.all(M.t(X, y, z), M.s(R)), '#ff5a14');
+    const sway = Math.sin(time * 22) * net * .07, drop = .5 + net * .14;
+    for (let i = 0; i < 16; i++) {
+      const at = (a, r, h) => [X + Math.cos(a) * r + sway * h, y - drop * h, z + Math.sin(a) * r], a = i / 16 * Math.PI * 2;
+      for (const s of [-1, 1]) { const m = at(a + s * .22, R * .77, .5); g.rod(at(a, R * .98, 0), m, .007, '#e8e8ee'); g.rod(m, at(a + s * .44, R * .6, 1), .007, '#e8e8ee'); }
+    }
+    g.shadow(ball[0], ball[2], BR * 1.5, Math.max(.15, .75 - ball[1] * .17)); g.shadow(X, z, .6, .3);
+    trail.forEach((p, i) => g.draw(g.sphere, M.all(M.t(...p), M.s(BR * (.45 + i * .05))), '#ff8a30', 4, i * .018));
+    g.draw(g.sphere, M.all(M.t(ball[0], ball[1] + (fly ? 0 : Math.sin(idle * 3) * .025), ball[2]), M.rot(1, 0, 0, spin), M.rot(0, 1, 0, .5), M.s(BR)), '#e8701c', 1);
+    g.draw(g.wall, M.all(M.t(X, 2.55, bz + .02), M.s(1, .6, 1)), '#bfe4ff', 4, .24);
   });
 }
 
-const PINS = []; for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) PINS.push([(i - row / 2) * .46, 3.3 + row * .42]);
-function alley(g, ball, spin, down = [], k = 0) {
-  g.clearRect(0, 0, W, H);
-  poly(g, [[-1.5, 0, -1.6], [1.5, 0, -1.6], [1.5, 0, 5.2], [-1.5, 0, 5.2]], '#0008');
-  for (let i = 0; i < 10; i++) { const a = -1.1 + i * .22; poly(g, [[a, 0, -1.6], [a + .22, 0, -1.6], [a + .22, 0, 5.1], [a, 0, 5.1]], i % 2 ? '#c98f45' : '#bd8139'); }
-  for (const x of [-1.32, 1.32]) line(g, [[x, .08, -1.4], [x, .08, 5.2]], accent(), 5);
-  for (const x of [-.6, -.3, 0, .3, .6]) poly(g, [[x - .04, 0, 1.6], [x + .04, 0, 1.6], [x, 0, 2]], '#5b3a17');
-  poly(g, [[-1.5, 0, 5.2], [1.5, 0, 5.2], [1.5, 1.1, 5.2], [-1.5, 1.1, 5.2]], '#05060a');
-  const things = PINS.map(([x, z], i) => ({ z, draw: () => pin(g, x, z, down.includes(i) ? k : 0, x < 0 || (x === 0 && i % 2) ? -1 : 1) }));
-  if (ball) things.push({ z: ball.z, draw: () => { shadow(g, ball.x, ball.z, .24); sphere(g, ball.x, .24, ball.z, .24, spin, ['#7d93d9', '#24357f', '#070b22'], 'holes'); } });
-  things.sort((a, b) => b.z - a.z).forEach(t => t.draw());
+// ---------- боулинг: простая физика шара и кеглей ----------
+const PIN_H = 1.45;   // масштаб кегли
+function bowlState(aim, power) {
+  const pins = [];
+  for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) pins.push({ x: (i - row / 2) * .46, z: 3.4 + row * .42, y: 0, vx: 0, vy: 0, vz: 0, fall: 0, dir: 0, w: 0, yaw: 0, spin: 0, hit: false });
+  const speed = 3 + Math.min(1.2, power) * 2.2, tx = Math.max(-1, Math.min(1, aim)) * 1.1;
+  return { pins, ball: { x: 0, z: -.5, vx: (tx + (Math.random() - .5) * .34) / 3.9 * speed, vz: speed }, t: 0 };
 }
+function knock(p, vx, vz, power) {
+  const jitter = (Math.random() - .5) * 1.1, c = Math.cos(jitter), s = Math.sin(jitter);
+  p.hit = true; p.vx = (vx * c - vz * s) * power; p.vz = (vx * s + vz * c) * power;
+  p.dir = Math.atan2(p.vx, p.vz) + (Math.random() - .5) * .8;
+  p.w = 1.5 + Math.random() * 3.5; p.spin = (Math.random() - .5) * 14; p.vy = Math.random() < .55 ? Math.random() * 1.7 : 0;
+}
+function bowlStep(s, dt) {
+  const b = s.ball; s.t += dt; b.x += b.vx * dt; b.z += b.vz * dt;
+  const gutter = Math.abs(b.x) > 1.32;
+  if (gutter) { b.x = Math.sign(b.x) * 1.4; b.vx = 0; }
+  for (const p of s.pins) {
+    if (!p.hit && !gutter) {
+      const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
+      if (d < .32) { const v = Math.hypot(b.vx, b.vz); knock(p, (dx / d * .75 + b.vx / v * .25) * v, (dz / d * .75 + b.vz / v * .25) * v, .62); b.vx -= dx / d * .22; b.vz *= .96; }
+    }
+    if (!p.hit) continue;
+    p.x += p.vx * dt; p.z += p.vz * dt; p.vy -= 7 * dt; p.y = Math.max(0, p.y + p.vy * dt);
+    if (Math.abs(p.x) > 1.3) { p.x = Math.sign(p.x) * 1.3; p.vx *= -.4; }
+    if (p.z > 5.5) { p.z = 5.5; p.vz *= -.3; }
+    const drag = Math.pow(p.y > 0 ? .6 : .12, dt); p.vx *= drag; p.vz *= drag; p.yaw += p.spin * dt; p.spin *= Math.pow(.2, dt);
+    p.w += 9 * Math.sin(p.fall + .15) * dt; p.fall += p.w * dt;
+    if (p.fall > 1.5) { p.fall = 1.5; p.w *= -.25; }
+    const speed = Math.hypot(p.vx, p.vz);
+    if (speed > .9) for (const q of s.pins) if (!q.hit && !(p.tried ||= new Set()).has(q)) {
+      const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
+      if (d < .44 && dx * p.vx + dz * p.vz > 0) { p.tried.add(q); if (Math.random() > .65) continue; knock(q, (dx / d + p.vx / speed) / 2 * speed, (dz / d + p.vz / speed) / 2 * speed, .85); p.vx *= .75; p.vz *= .75; }
+    }
+  }
+  return s;
+}
+const down = s => s.pins.filter(p => p.hit).length;
 async function bowling() {
-  const r = await call('start', { game: 'bowling', bet }); round = r.round;
-  playing = 'bowling';
-  stage('Проведите пальцем вверх: чем ровнее, тем больше кеглей', ['Кегли', 0, 'pins'], ['Фишки', balance(), 'bal']);
-  const v = view, c = $('#c'), g = c.getContext('2d'), home = { x: 0, z: -.4 }; let busy = false;
-  alley(g, home, 0);
-  swipe(c, t => { if (!busy) { alley(g, home, 0); arrow(g, t && { aim: t.aim, power: .75 }); } }, async t => {
-    if (busy) return;
-    busy = true;
-    const aim = Math.max(-1, Math.min(1, t.aim)), score = Math.max(0, 10 - Math.floor(Math.abs(aim) * 14)), tx = aim * 1.2;
-    const down = PINS.map((p, i) => [Math.abs(p[0] - tx) + (p[1] - 3.3) * .05, i]).sort((a, b) => a[0] - b[0]).slice(0, score).map(x => x[1]);
-    const ms = 2000 - Math.min(1, t.power) * 800;
-    await tween(v, ms, k => alley(g, { x: tx * k, z: home.z + 3.6 * k }, k * 16));
-    await tween(v, 800, k => alley(g, { x: tx, z: 3.2 + k * 1.7 }, 16 + k * 6, down, 1 - (1 - k) ** 2));
-    $('#pins').textContent = score; $('#info').textContent = score === 10 ? 'Страйк' : `Сбито: ${score}`; buzz(score >= 7 ? 'success' : 'error');
-    const j = await call('finish', { round, score });
-    await sleep(600);
-    if (v === view) result(j.reward, 'bowling');
+  if (!engine()) return toast('Это устройство не поддерживает 3D');
+  await begin('bowling');
+  const g = stage('Проведите пальцем вверх. Быстрее свайп, мощнее бросок', ['Кегли', 0, 'pins'], ['Фишки', me.coins, 'bal']), v = view;
+  let s = bowlState(0, 0), rolling = false, camz = -3, roll = 0, count = 0, done = false, shake = 0;
+  thrower(g.canvas, () => {}, t => { if (rolling) return; s = bowlState(t.aim, t.power); rolling = true; tick(); });
+  loop(v, (dt, time) => {
+    if (rolling && !done) {
+      for (let i = 0; i < 3; i++) bowlStep(s, dt / 3);
+      roll += dt * s.ball.vz / .24;
+      const n = down(s);
+      if (n > count) { if (!count) shake = 1; count = n; set('pins', n); tick(); }
+      if (s.ball.z > 7 && s.t > 2.6) { done = true; set('info', count === 10 ? 'СТРАЙК!' : count ? `Сбито: ${count}` : 'Мимо'); if (count === 10) confetti(); sleep(900).then(() => finish('bowling', count, v)); }
+    }
+    shake *= Math.pow(.02, dt);
+    const follow = rolling ? Math.max(-3, Math.min(.2, s.ball.z - 2.6)) : -3;
+    camz += (follow - camz) * Math.min(1, dt * 3);
+    g.frame([(rolling ? s.ball.x * .25 : Math.sin(time * .8) * .06) + Math.sin(time * 60) * shake * .03, 1.95, camz], .27);
+    const accent = THEMES[theme][3], b = s.ball;
+    const things = (mirror) => {
+      const flip = mirror ? M.s(1, -1, 1) : M.id(), a = mirror ? .28 : 1;
+      for (const p of s.pins) {
+        const ax = Math.cos(p.dir), az = -Math.sin(p.dir);
+        g.draw(g.pin, M.all(flip, M.t(p.x, p.y + Math.sin(p.fall) * .17, p.z), M.rot(ax, 0, az, p.fall), M.rot(0, 1, 0, p.yaw), M.s(PIN_H)), '#f6f6f2', 3, a);
+      }
+      if (b.z < 5.6) g.draw(g.sphere, M.all(flip, M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.s(.24)), '#2a3da8', 0, a);
+      if (b.z < 5.6) for (const [hx, hy] of [[-.2, .55], [.2, .55], [0, .25]]) {
+        const hz = -Math.sqrt(1 - hx * hx - hy * hy);
+        g.draw(g.sphere, M.all(flip, M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.t(hx * .232, hy * .232, hz * .232), M.s(.028)), '#05071a', 4, a);
+      }
+    };
+    things(true); g.clearDepth();
+    g.draw(g.plane, M.all(M.t(0, 0, 1.6), M.s(1.25, 1, 4.1)), '#c8904a', 2, .84);
+    for (const side of [-1, 1]) {
+      g.draw(g.plane, M.all(M.t(side * 1.42, -.01, 1.6), M.s(.17, 1, 4.1)), '#14161d');
+      g.rod([side * 1.6, .06, -2.5], [side * 1.6, .06, 5.7], .035, accent);
+      for (let z = 0; z < 7; z++) { const on = (time * 5 + z) % 7 < 1; g.draw(g.sphere, M.all(M.t(side * 1.6, .2, z * .8), M.s(on ? .06 : .035)), accent, 4, on ? 1 : .5); }
+    }
+    for (const x of [-.5, -.25, 0, .25, .5]) g.rod([x, .004, 1.5 - Math.abs(x) * .5], [x, .004, 1.75 - Math.abs(x) * .5], .016, '#5b3a17');
+    g.draw(g.wall, M.all(M.t(0, .9, 5.9), M.s(1.65, .9, 1)), '#08090d', 4);
+    g.rod([-1.6, 1.25, 5.75], [1.6, 1.25, 5.75], .04, accent);
+    for (const p of s.pins) g.shadow(p.x, p.z, .22, .55);
+    if (b.z < 5.6) g.shadow(b.x, b.z, .36, .7);
+    things(false);
   });
 }
 
-// объёмные кубики
+// ---------- кубики ----------
 const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const FACES = ['', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
 const VALUES = [1, 6, 3, 4, 2, 5];
@@ -348,8 +510,8 @@ const die = n => `<div class="cube"><div class="in" style="transform:rotateX(${S
   `<div class="face" style="transform:${t} translateZ(40px)">${[...Array(9)].map((_, i) => `<i class="${PIPS[VALUES[f] - 1].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`).join('')}</div></div>`;
 function dice() {
   playing = null;
-  screen(`${tiles(['Фишки', balance(), 'bal'], ['Ставка', bet, 'st'])}<p class="sub">Бот</p><div class="dice" id="bot">${die(1)}${die(2)}</div><div class="banner" id="res">&nbsp;</div>
-    <div class="dice" id="my">${die(6)}${die(5)}</div><p class="sub">Вы</p><button class="main wide" id="go">Бросить</button>`);
+  screen(`${tiles(['Фишки', me.coins, 'bal'], ['Ставка', bet, 'st'])}<p class="sub">Бот</p><div class="dice">${die(1)}${die(2)}</div><h2 id="res">&nbsp;</h2>
+    <div class="dice">${die(6)}${die(5)}</div><p class="sub">Вы</p><button class="main wide" id="go">Бросить</button>`);
   let turns = 0;
   $('#go').onclick = async () => {
     const v = view;
@@ -357,65 +519,66 @@ function dice() {
     const j = await call('dice', { bet }).catch(() => null);
     if (v !== view) return;
     if (!j) return void ($('#go').disabled = false);
-    turns++;
+    turns++; tick();
     document.querySelectorAll('.cube .in').forEach((el, i) => {
       const n = i < 2 ? j.bot[i] : j.me[i - 2], [x, y] = SHOW[n];
-      el.style.transform = `rotateX(${x + turns * 720 + (i % 2) * 360}deg) rotateY(${y + turns * 1080}deg)`;
+      el.style.transform = `rotateX(${x + turns * 360}deg) rotateY(${y + turns * (i % 2 ? -360 : 360)}deg)`;
       el.parentElement.classList.remove('hop'); el.offsetWidth; el.parentElement.classList.add('hop');
     });
-    await sleep(1500);
+    await sleep(2900);
     if (v !== view) return;
-    $('#res').textContent = j.reward > bet ? `Победа +${bet}` : j.reward ? 'Ничья' : `Проигрыш −${bet}`;
-    $('#bal').textContent = balance(); buzz(j.reward > bet ? 'success' : j.reward ? 'warning' : 'error'); $('#go').disabled = false;
+    set('res', j.reward > bet ? `Победа +${bet}` : `Проигрыш −${bet}`);
+    set('bal', me.coins); buzz(j.reward > bet ? 'success' : 'error'); if (j.reward > bet) confetti();
+    $('#go').disabled = false;
   };
 }
 
+// ---------- три в ряд ----------
 async function match3() {
-  const r = await call('start', { game: 'match3', bet }); round = r.round;
-  playing = 'match3';
-  screen(`${tiles(['Очки', 0, 'score'], ['Ходы', 20, 'moves'], ['Ставка', bet, 'st'])}<div id="board"></div><p class="sub">600 очков: ×1 · 1000: ×2 · 1500: ×3</p>`);
-  const v = view, N = 7, F = [0, 1, 2, 3, 4, 5];
-  let sel = null, moves = 20, score = 0, busy = false;
+  await begin('match3');
+  screen(`${tiles(['Очки', 0, 'score'], ['Ходы', 16, 'moves'], ['Ставка', bet, 'st'])}<div id="board"></div>`);
+  const v = view, N = 7;
+  let sel = null, moves = 16, score = 0, busy = false;
   const place = (g, i) => { g.el.style.left = (i % N) * 100 / N + '%'; g.el.style.top = Math.floor(i / N) * 100 / N + '%'; };
   const make = f => {
     const el = document.createElement('div'), g = { f, el };
-    el.className = 'gem'; el.innerHTML = GEMS[f]; let from = null;
+    el.className = 'gem'; el.innerHTML = GEMS[f];
+    let from = null;
     el.onpointerdown = e => { from = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); };
     el.onpointerup = e => {
       if (!from) return;
       const dx = e.clientX - from[0], dy = e.clientY - from[1], i = b.indexOf(g); from = null;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return tap(i);
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return tap(i);
       const j = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (i % N < N - 1 ? i + 1 : -1) : (i % N > 0 ? i - 1 : -1)) : i + (dy > 0 ? N : -N);
       if (busy || j < 0 || j >= N * N) return;
       b[sel]?.el.classList.remove('sel'); sel = i; tap(j);
     };
     $('#board').append(el); return g;
   };
-  const rnd = () => F[Math.random() * F.length | 0];
+  const rnd = () => Math.random() * 6 | 0;
   const found = a => {
     const s = new Set();
     for (let i = 0; i < N * N; i++) {
-      if (i % N < N - 2 && a[i] === a[i+1] && a[i] === a[i+2]) [i, i+1, i+2].forEach(k => s.add(k));
-      if (i < N * (N - 2) && a[i] === a[i+N] && a[i] === a[i+2*N]) [i, i+N, i+2*N].forEach(k => s.add(k));
+      if (i % N < N - 2 && a[i] === a[i + 1] && a[i] === a[i + 2]) [i, i + 1, i + 2].forEach(k => s.add(k));
+      if (i < N * (N - 2) && a[i] === a[i + N] && a[i] === a[i + 2 * N]) [i, i + N, i + 2 * N].forEach(k => s.add(k));
     }
     return [...s];
   };
-  let start = Array.from({ length: N * N }, rnd);
+  const start = Array.from({ length: N * N }, rnd);
   for (let m; (m = found(start)).length;) m.forEach(i => start[i] = rnd());
   const b = start.map(make); b.forEach(place);
-  const info = () => { if (v === view) { $('#score').textContent = score; $('#moves').textContent = moves; } };
   const swap = (i, j) => { [b[i], b[j]] = [b[j], b[i]]; place(b[i], i); place(b[j], j); };
   const tap = async i => {
-    if (busy || !moves) return;
+    if (busy || !moves || v !== view) return;
     const near = sel !== null && Math.abs(sel % N - i % N) + Math.abs((sel / N | 0) - (i / N | 0)) === 1;
     if (!near) { b[sel]?.el.classList.remove('sel'); sel = i; b[i].el.classList.add('sel'); return; }
     const j = sel; sel = null; busy = true; b[j].el.classList.remove('sel');
     swap(i, j); await sleep(240);
     if (!found(b.map(g => g.f)).length) { swap(i, j); await sleep(240); busy = false; return; }
-    moves--;
+    moves--; set('moves', moves);
     for (let m, combo = 1; (m = found(b.map(g => g.f))).length; combo++) {
-      score += m.length * 10 * combo; info(); buzz('success');
-      m.forEach(k => b[k].el.classList.add('pop')); await sleep(240);
+      score += m.length * 10 * combo; set('score', score); tick();
+      m.forEach(k => b[k].el.classList.add('pop')); await sleep(260);
       m.forEach(k => { b[k].el.remove(); b[k] = null; });
       for (let c = 0; c < N; c++) {
         const keep = [];
@@ -426,23 +589,140 @@ async function match3() {
           b[row * N + c] = g; place(g, row * N + c);
         }
       }
-      await sleep(320);
+      await sleep(360);
       if (v !== view) return;
     }
-    info(); busy = false;
-    if (!moves) {
-      const res = await call('finish', { round, score: Math.min(score, 20000) });
-      if (v === view) result(res.reward, 'match3');
-    }
+    busy = false;
+    if (!moves) finish('match3', Math.min(score, 20000), v);
   };
-  info();
 }
 
-function shop() {
-  screen(`<h2>Темы</h2><p class="sub">Все бесплатные</p>${Object.entries(THEMES).map(([k, [name, bg, a]]) =>
-    `<button class="card" data-k="${k}"><div class="sw" style="background:linear-gradient(135deg,${a} 0 45%,${bg[0]} 55%)"></div><span><b>${name}</b><small>${k === theme ? 'Выбрана' : 'Нажмите, чтобы выбрать'}</small></span></button>`).join('')}`);
-  document.querySelectorAll('.card').forEach(c => c.onclick = () => { theme = c.dataset.k; try { localStorage.setItem('theme', theme); } catch {} paint(); shop(); });
+// объёмный кубик на 2D-холсте
+function brick(c, x, y, s, color) {
+  c.fillStyle = color; c.beginPath(); c.roundRect ? c.roundRect(x + 1, y + 1, s - 2, s - 2, s * .18) : c.rect(x + 1, y + 1, s - 2, s - 2); c.fill();
+  c.fillStyle = '#fff6'; c.fillRect(x + s * .16, y + s * .08, s * .68, s * .14);
+  c.fillStyle = '#0004'; c.fillRect(x + s * .12, y + s * .76, s * .76, s * .17);
 }
+const flat = (w, h) => `<canvas class="flat" id="c" width="${w}" height="${h}" style="width:100%;max-width:min(${w > h * .7 ? 400 : 300}px,${(58 * w / h).toFixed(0)}vh)"></canvas>`;
+
+// ---------- тетрис ----------
+const SHAPES = [['1111', '#22c8e8'], ['11/11', '#f5b71c'], ['010/111', '#a04fe8'], ['011/110', '#3fbf38'], ['110/011', '#e62e65'], ['100/111', '#2370e6'], ['001/111', '#f5761c']];
+async function tetris() {
+  await begin('tetris');
+  screen(`${tiles(['Очки', 0, 'score'], ['Линии', 0, 'lines'], ['Ставка', bet, 'st'])}${flat(400, 720)}<div class="row">${['←', '⟳', '↓', '→'].map((s, i) => `<button data-k="${i}">${s}</button>`).join('')}</div>`);
+  const v = view, c = $('#c').getContext('2d'), W = 10, H = 18, S = 40;
+  const field = Array.from({ length: H }, () => Array(W).fill(0));
+  const make = () => { const [m, color] = SHAPES[Math.random() * 7 | 0]; return { m: m.split('/').map(r => [...r].map(Number)), color, x: 3, y: 0 }; };
+  let cur = make(), next = make(), score = 0, lines = 0, over = false, acc = 0;
+  const fits = (m, x, y) => m.every((r, j) => r.every((q, i) => !q || (x + i >= 0 && x + i < W && y + j < H && !field[y + j]?.[x + i])));
+  const move = dx => { if (!over && fits(cur.m, cur.x + dx, cur.y)) cur.x += dx; };
+  const turn = () => { const m = cur.m[0].map((_, i) => cur.m.map(r => r[i]).reverse()); for (const k of [0, -1, 1, -2, 2]) if (!over && fits(m, cur.x + k, cur.y)) { cur.m = m; cur.x += k; return; } };
+  const step = () => {
+    if (over) return;
+    if (fits(cur.m, cur.x, cur.y + 1)) return void cur.y++;
+    cur.m.forEach((r, j) => r.forEach((q, i) => { if (q) field[cur.y + j][cur.x + i] = cur.color; }));
+    let n = 0;
+    for (let y = H - 1; y >= 0; y--) if (field[y].every(Boolean)) { field.splice(y, 1); field.unshift(Array(W).fill(0)); n++; y++; }
+    score += [0, 100, 300, 500, 800][n] + 10; lines += n; set('score', score); set('lines', lines); if (n) buzz('success'); else tick();
+    cur = next; next = make();
+    if (!fits(cur.m, cur.x, cur.y)) { over = true; finish('tetris', score, v); }
+  };
+  const drop = () => { while (!over && fits(cur.m, cur.x, cur.y + 1)) cur.y++; step(); };
+  const keys = [() => move(-1), turn, drop, () => move(1)];
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => keys[b.dataset.k]());
+  gestures($('#c'), d => ({ left: keys[0], up: turn, down: drop, right: keys[3] })[d](), turn);
+  loop(v, dt => {
+    acc += dt; if (acc > Math.max(.08, .5 - lines * .02)) { acc = 0; step(); }
+    c.clearRect(0, 0, 400, 720);
+    field.forEach((r, y) => r.forEach((q, x) => { if (q) brick(c, x * S, y * S, S, q); else { c.fillStyle = '#ffffff0a'; c.fillRect(x * S + 2, y * S + 2, S - 4, S - 4); } }));
+    let gy = cur.y; while (fits(cur.m, cur.x, gy + 1)) gy++;
+    cur.m.forEach((r, j) => r.forEach((q, i) => { if (!q) return; c.fillStyle = '#ffffff22'; c.fillRect((cur.x + i) * S + 3, (gy + j) * S + 3, S - 6, S - 6); brick(c, (cur.x + i) * S, (cur.y + j) * S, S, cur.color); }));
+    next.m.forEach((r, j) => r.forEach((q, i) => { if (q) brick(c, 330 + i * 16, 10 + j * 16, 16, next.color); }));
+  });
+}
+
+// ---------- 2048 ----------
+const NUM = { 2: '#5b6275', 4: '#6c6f92', 8: '#e8833a', 16: '#e5632f', 32: '#e0473f', 64: '#d62d55', 128: '#c99a14', 256: '#b9880c', 512: '#3f9e4d', 1024: '#1f8fa8', 2048: '#7a46d6' };
+async function g2048() {
+  await begin('g2048');
+  screen(`${tiles(['Очки', 0, 'score'], ['Макс', 2, 'max'], ['Ставка', bet, 'st'])}<div class="tiles" id="t"></div><p class="sub">Свайпайте в любую сторону</p><button class="wide" id="end">Завершить и получить выплату</button>`);
+  const v = view; let a = Array(16).fill(0), score = 0, fresh = [];
+  const add = () => { const free = a.map((x, i) => x ? -1 : i).filter(i => i >= 0); if (!free.length) return; const i = free[Math.random() * free.length | 0]; a[i] = Math.random() < .9 ? 2 : 4; fresh.push(i); };
+  const line = (d, n) => [0, 1, 2, 3].map(k => d === 'left' ? n * 4 + k : d === 'right' ? n * 4 + 3 - k : d === 'up' ? k * 4 + n : (3 - k) * 4 + n);
+  const slide = (b, d) => {
+    let gain = 0, moved = false; const out = [...b], merged = [];
+    for (let n = 0; n < 4; n++) {
+      const ids = line(d, n), vals = ids.map(i => b[i]).filter(Boolean), res = [];
+      for (let k = 0; k < vals.length; k++) if (vals[k] === vals[k + 1]) { res.push(vals[k] * 2); gain += vals[k] * 2; merged.push(ids[res.length - 1]); k++; } else res.push(vals[k]);
+      ids.forEach((i, k) => { const x = res[k] || 0; if (x !== b[i]) moved = true; out[i] = x; });
+    }
+    return { out, gain, moved, merged };
+  };
+  const draw = () => {
+    $('#t').innerHTML = a.map((x, i) => `<div class="${x ? 'v' : ''} ${fresh.includes(i) ? 'pop' : ''}" style="${x ? `background:${NUM[x] || '#111'};font-size:${x > 999 ? 20 : 26}px` : ''}">${x || ''}</div>`).join('');
+    set('score', score); set('max', Math.max(2, ...a));
+  };
+  gestures($('#t'), d => {
+    const r = slide(a, d); if (!r.moved || sent) return;
+    a = r.out; score += r.gain; fresh = r.merged; if (r.gain) tick(); add(); draw();
+    if (!['left', 'right', 'up', 'down'].some(k => slide(a, k).moved)) finish('g2048', score, v);
+  });
+  $('#end').onclick = () => finish('g2048', score, v);
+  add(); add(); draw();
+}
+
+// ---------- змейка ----------
+async function snake() {
+  await begin('snake');
+  screen(`${tiles(['Яблоки', 0, 'score'], ['Фишки', me.coins, 'bal'], ['Ставка', bet, 'st'])}${flat(400, 480)}<p class="sub">Свайпайте, чтобы повернуть</p>`);
+  const v = view, c = $('#c').getContext('2d'), W = 16, H = 19, S = 25;
+  const D = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+  let body = [[4, 9], [3, 9], [2, 9]], dir = D.right, queue = [], score = 0, acc = -1, over = false, food = [11, 9];
+  gestures($('#c'), d => { const last = queue.at(-1) || dir, n = D[d]; if (queue.length < 2 && (n[0] !== -last[0] || n[1] !== -last[1])) queue.push(n); });
+  const put = () => { do food = [Math.random() * W | 0, Math.random() * H | 0]; while (body.some(p => p[0] === food[0] && p[1] === food[1])); };
+  loop(v, (dt, time) => {
+    acc += dt;
+    if (!over && acc > Math.max(.07, .16 - score * .003)) {
+      acc = 0; dir = queue.shift() || dir;
+      const h = [body[0][0] + dir[0], body[0][1] + dir[1]], eat = h[0] === food[0] && h[1] === food[1];
+      if (h[0] < 0 || h[0] >= W || h[1] < 0 || h[1] >= H || body.slice(0, eat ? undefined : -1).some(p => p[0] === h[0] && p[1] === h[1])) { over = true; buzz('error'); finish('snake', score, v); }
+      else { body.unshift(h); if (eat) { score++; set('score', score); tick(); put(); } else body.pop(); }
+    }
+    c.clearRect(0, 0, 400, 480);
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if ((x + y) % 2) { c.fillStyle = '#ffffff08'; c.fillRect(x * S, y * S, S, S); }
+    const ball = (x, y, r, light, dark) => { c.fillStyle = '#0006'; c.beginPath(); c.ellipse(x + 2, y + r * .8, r, r * .45, 0, 0, 7); c.fill(); const f = c.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r); f.addColorStop(0, light); f.addColorStop(1, dark); c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    ball(food[0] * S + 12.5, food[1] * S + 12.5 + Math.sin(time * 5) * 2, 11, '#ff9db4', '#b0103f');
+    for (let i = body.length - 1; i >= 0; i--) ball(body[i][0] * S + 12.5, body[i][1] * S + 12.5, i ? 12 : 14, '#b6f7bf', '#1d7a32');
+    ball(body[0][0] * S + 12.5 + dir[0] * 5, body[0][1] * S + 12.5 + dir[1] * 5, 3, '#333', '#000');
+  });
+}
+
+// ---------- сапёр ----------
+async function mines() {
+  await begin('mines');
+  screen(`${tiles(['Открыто', 0, 'score'], ['Мин', 13, 'm'], ['Ставка', bet, 'st'])}<div class="mines" id="f"></div><button class="wide" id="flag">Режим: открывать</button><button class="wide" id="end">Забрать выплату</button>`);
+  const v = view, N = 8, bomb = new Set(), open = new Set(), flags = new Set(); let flagging = false, over = false;
+  const near = i => { const x = i % N, y = i / N | 0, r = []; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) if ((dx || dy) && x + dx >= 0 && x + dx < N && y + dy >= 0 && y + dy < N) r.push((y + dy) * N + x + dx); return r; };
+  const cells = [...Array(N * N)].map((_, i) => { const b = document.createElement('button'); b.onclick = () => press(i); $('#f').append(b); return b; });
+  const reveal = i => {
+    if (open.has(i) || flags.has(i)) return;
+    open.add(i); const n = near(i).filter(k => bomb.has(k)).length;
+    cells[i].className = 'open'; cells[i].textContent = n || ''; cells[i].style.color = ['', '#6cb6ff', '#7ee787', '#ff7b72', '#d2a8ff'][n] || '#ffa657';
+    if (!n) near(i).forEach(reveal);
+  };
+  const press = i => {
+    if (over || open.has(i)) return;
+    if (flagging) { flags.has(i) ? flags.delete(i) : flags.add(i); cells[i].textContent = flags.has(i) ? '🚩' : ''; return; }
+    if (flags.has(i)) return;
+    if (!bomb.size) { const safe = new Set([i, ...near(i)]); while (bomb.size < 13) { const k = Math.random() * N * N | 0; if (!safe.has(k)) bomb.add(k); } }
+    if (bomb.has(i)) { over = true; bomb.forEach(k => cells[k].textContent = '💣'); buzz('error'); sleep(1200).then(() => finish('mines', open.size, v)); return; }
+    reveal(i); tick(); set('score', open.size);
+    if (open.size === N * N - 13) { over = true; finish('mines', open.size, v); }
+  };
+  $('#flag').onclick = () => { flagging = !flagging; $('#flag').textContent = flagging ? 'Режим: ставить флажки' : 'Режим: открывать'; };
+  $('#end').onclick = () => { if (!over) { over = true; finish('mines', open.size, v); } };
+}
+
 paint();
 call('me').then(menu).catch(() => $('#game').textContent = 'Откройте игру через бота в Telegram');
 </script></body></html>
