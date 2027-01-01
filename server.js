@@ -13,25 +13,23 @@ const save = () => fs.writeFileSync(DB, JSON.stringify(db));
 const user = id => db.users[id] ||= { coins: START, bonusAt: 0, skins: ['classic'], skin: 'classic', round: null, wins: 0, losses: 0 };
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
-const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, BETS = [10, 50, 100, 500];
+const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, MAX_BET = 1e9;
 // админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать фишки без ограничений.
 const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
 function stake(u, bet) {
-  if (!BETS.includes(bet)) throw new Error('Недопустимая ставка');
+  if (!Number.isSafeInteger(bet) || bet < 1 || bet > MAX_BET) throw new Error('Недопустимая ставка');
   if (u.coins < bet) throw new Error('Не хватает фишек, дождитесь бонуса');
   u.coins -= bet;
 }
 const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
-  match3:     [[2000, 30], [1400, 20], [800, 10]],
   basketball: [[5, 35], [4, 20], [3, 10], [2, 5]],
-  bowling:    [[10, 30], [9, 15], [7, 10]],
+  bowling:    [[10, 30], [9, 15], [8, 10]],
   tetris:     [[3000, 30], [1500, 20], [700, 10]],
   g2048:      [[10000, 30], [5000, 20], [2500, 10]],
   snake:      [[40, 30], [28, 20], [16, 10]],
-  mines:      [[51, 30], [35, 15], [24, 10]],
 };
-const MAX = { match3: 20000, basketball: 5, bowling: 10, tetris: 200000, g2048: 200000, snake: 400, mines: 51 };
-const MIN_MS = { match3: 5000, basketball: 3000, bowling: 500, tetris: 3000, g2048: 3000, snake: 1500, mines: 500 };
+const MAX = { basketball: 5, bowling: 10, tetris: 200000, g2048: 200000, snake: 400 };
+const MIN_MS = { basketball: 3000, bowling: 500, tetris: 3000, g2048: 3000, snake: 1500 };
 const TAKE = 10000;   // сколько фишек админ берёт за раз
 const SKINS = { neon: { title: 'Неоновая тема', price: 25 }, gold: { title: 'Золотая тема', price: 50 } };
 
@@ -71,6 +69,19 @@ const api = {
     return { rows: all.slice(0, 20).map(x => ({ name: x.name || 'Игрок', v: val(x), me: x === u })),
       place: all.indexOf(u) + 1, mine: val(u) ?? null, players: all.length };
   },
+  players(u) {
+    if (!u.admin) throw new Error('Только для админов');
+    return { rows: Object.entries(db.users).map(([id, x]) => ({ id, name: x.name || 'Игрок', coins: x.coins })).slice(-100).reverse() };
+  },
+  async give(u, { id, amount }) {
+    if (!u.admin) throw new Error('Только для админов');
+    if (typeof id !== 'string' || !/^\d{3,15}$/.test(id)) throw new Error('Неверный ID');
+    if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > MAX_BET) throw new Error('Неверная сумма');
+    const to = user(id);
+    to.coins = Math.max(0, to.coins + amount);
+    if (amount > 0) await tg('sendMessage', { chat_id: Number(id), text: `🎁 Вам начислено ${amount} фишек` }).catch(() => {});
+    return { ...profile(u), given: { name: to.name || id, coins: to.coins } };
+  },
   take(u) {
     if (!u.admin) throw new Error('Только для админов');
     u.coins = Math.min(1e12, u.coins + TAKE); return profile(u);
@@ -100,7 +111,7 @@ const api = {
       throw new Error('Некорректный результат');
     u.round = null;   // раунд засчитывается один раз
     u.best ||= {}; u.best[r.game] = Math.max(u.best[r.game] || 0, score);
-    const reward = (REWARDS[r.game].find(([min]) => score >= min) || [0, 0])[1] * r.bet / ENTRY;
+    const reward = (REWARDS[r.game].find(([min]) => score >= min) || [0, 0])[1] * r.bet / ENTRY | 0;
     settle(u, reward, r.bet);
     return { ...profile(u), reward };
   },
@@ -162,7 +173,7 @@ async function onUpdate(up) {
   if (m.text?.startsWith('/paysupport'))
     return tg('sendMessage', { chat_id: m.chat.id, text: 'Опишите проблему с оплатой в ответном сообщении: ' + (process.env.SUPPORT || '@ваш_аккаунт') });
   if (m.text?.startsWith('/start'))
-    return tg('sendMessage', { chat_id: m.chat.id, text: 'Играйте на бесплатные фишки!',
+    return tg('sendMessage', { chat_id: m.chat.id, text: '🎰 Играйте на фишки, ловите удачу и поднимайтесь на вершину топа!',
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
 

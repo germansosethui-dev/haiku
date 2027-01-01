@@ -2,58 +2,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Игротека</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg1:#0b0b0c;--bg2:#000;--a:#fff;--af:#000;--fg:#fff;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--mut:#a2a2aa}
-.light{--card:rgba(255,255,255,.55);--line:rgba(0,0,0,.1);--mut:#55555e}
+:root{--bg1:#1c1c1e;--bg2:#000;--a:#fff;--af:#000;--fg:#fff;--card:rgba(255,255,255,.085);--line:rgba(255,255,255,.09);--mut:#98989f}
+.light{--card:#ffffffcc;--line:rgba(0,0,0,.07);--mut:#6c6c72}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:14px 14px calc(24px + env(safe-area-inset-bottom));min-height:100vh;color:var(--fg);font:16px -apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;background:var(--bg2);overflow-x:hidden}
-#bg{position:fixed;inset:-40px;z-index:-1;background:linear-gradient(165deg,var(--bg1),var(--bg2) 75%);transition:transform .4s ease-out}
-#bg i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--a),transparent 68%);opacity:.16;animation:orbit 14s ease-in-out infinite alternate;will-change:transform}
-@keyframes orbit{to{transform:translate3d(60px,-80px,0) scale(1.25)}}
-@keyframes in{from{opacity:0;transform:perspective(700px) translate3d(0,26px,-120px) rotateX(-14deg)}}
-#game>*{animation:in .45s cubic-bezier(.2,.8,.2,1) backwards}
-button{font:600 16px -apple-system,system-ui,sans-serif;color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:15px;padding:14px 16px;transition:transform .12s,opacity .2s;touch-action:manipulation}
-button:active{transform:scale(.95)}button:disabled{opacity:.4}
-button.main{background:var(--a);color:var(--af);box-shadow:0 8px 24px -8px var(--a)}
+html{background:var(--bg2)}
+body{margin:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));min-height:100vh;color:var(--fg);font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#game>*{animation:in .25s ease-out backwards}
+button{font:600 16px -apple-system,system-ui,sans-serif;color:var(--fg);border:0;background:var(--card);border-radius:14px;padding:15px 16px;transition:transform .15s ease,opacity .15s}
+button:active{transform:scale(.97);opacity:.8}button:disabled{opacity:.35}
+button.main{background:var(--a);color:var(--af)}
 button.wide{display:block;width:100%;max-width:380px;margin:9px auto}
-h1{font-size:36px;margin:6px 0 2px;letter-spacing:-1px}h2{font-size:24px;margin:8px 0 16px}.sub{color:var(--mut);margin:0 0 14px}
-.stats{display:flex;gap:9px;margin:0 auto 12px;max-width:420px}
-.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 4px}
-.stat small{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}.stat b{font-size:23px;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:420px;margin:auto;perspective:900px}
-.tile{height:138px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 26px -10px #000a;animation:in .5s cubic-bezier(.2,.8,.2,1) backwards}
-.tile:active{transform:perspective(600px) rotateX(14deg) scale(.95)}
-.tile svg{width:62px;height:62px;filter:drop-shadow(0 8px 8px #0007);animation:turn 5s ease-in-out infinite}
-@keyframes turn{0%,100%{transform:perspective(260px) rotateY(-30deg) translateY(0)}50%{transform:perspective(260px) rotateY(30deg) translateY(-5px)}}
-#modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}#modal.show{display:flex}
-.sheet{width:100%;max-width:380px;max-height:92vh;overflow:auto;border-radius:26px;padding:26px 20px 12px;background:linear-gradient(160deg,var(--bg1),var(--bg2));border:1px solid var(--line);animation:in .35s cubic-bezier(.2,.8,.2,1)}
-.sheet>svg{width:96px;height:96px;animation:turn 4s ease-in-out infinite}
-.row{display:flex;gap:7px;max-width:420px;margin:0 auto 12px}.row button{flex:1;padding:11px 2px}.row button.on{background:var(--a);color:var(--af)}
-.tabs{overflow-x:auto}.tabs button{flex:none;padding:10px 14px}
-canvas{display:block;margin:0 auto 8px;border-radius:22px;touch-action:none}
-#gl{width:100%;max-width:min(400px,52vh);aspect-ratio:3/4;box-shadow:0 24px 40px -18px #000c}
-.flat{background:#0008;border:1px solid var(--line);box-shadow:0 24px 40px -18px #000c}
-#board{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:auto;background:#0006;border:1px solid var(--line);border-radius:20px;overflow:hidden;transform:perspective(900px) rotateX(11deg);transform-origin:bottom;box-shadow:0 24px 36px -14px #000c;touch-action:none}
-.gem{position:absolute;width:14.285%;height:14.285%;padding:4px;transition:left .22s,top .34s cubic-bezier(.35,1.4,.6,1),transform .2s,opacity .25s}
-.gem svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px #0008);pointer-events:none}
-.gem.sel{transform:scale(1.2)}.gem.pop{transform:scale(1.8) rotate(70deg);opacity:0}
+input{width:100%;max-width:380px;display:block;margin:0 auto 10px;padding:14px;border:0;border-radius:14px;background:var(--card);color:var(--fg);font:600 18px -apple-system,system-ui;text-align:center;user-select:text;-webkit-user-select:text;outline:none}
+h1{font-size:34px;font-weight:700;margin:8px 0 2px;letter-spacing:-.6px}h2{font-size:22px;letter-spacing:-.3px;margin:6px 0 14px}.sub{color:var(--mut);font-size:15px;margin:0 0 14px;line-height:1.4}
+.stats{display:flex;gap:8px;margin:0 auto 14px;max-width:420px}
+.stat{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:10px 4px}
+.stat small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.stat b{font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:auto}
+.tile{height:144px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 0 0 .5px var(--line)}
+.tile img,.tile svg{width:86px;height:86px;pointer-events:none}
+#modal{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);z-index:5}#modal.show{display:flex}
+.sheet{width:100%;max-width:440px;max-height:94vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));background:var(--bg1);animation:up .3s cubic-bezier(.32,.72,0,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet>img,.sheet>svg{width:104px;height:104px}
+.row{display:flex;gap:6px;max-width:420px;margin:0 auto 10px}.row button{flex:1;padding:11px 2px;border-radius:12px}.row button.on{background:var(--a);color:var(--af)}
+.tabs{overflow-x:auto}.tabs button{flex:none;padding:9px 14px}
+canvas{display:block;margin:0 auto 8px;border-radius:24px;touch-action:none}
+#gl{width:100%;max-width:min(400px,52vh);aspect-ratio:3/4}
+.flat{background:#0007}
 .dice{display:flex;justify-content:center;gap:22px;margin:12px}
-.cube{width:80px;height:80px;perspective:420px}.cube.hop{animation:hop 2.8s ease-in-out}
-@keyframes hop{22%{transform:translateY(-46px) scale(1.18)}48%{transform:translateY(0)}60%{transform:translateY(-18px)}72%{transform:translateY(0)}82%{transform:translateY(-5px)}}
-.in{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 2.8s cubic-bezier(.25,.6,.25,1);will-change:transform}
-.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;border-radius:13px;background:linear-gradient(145deg,#fff,#c4c8d1);border:1px solid #9a9da6;backface-visibility:hidden}
-.face i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555,#000);place-self:center;visibility:hidden}.face i.on{visibility:visible}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;max-width:400px;margin:0 auto 10px;border-radius:20px;background:#0007;touch-action:none;transform:perspective(900px) rotateX(9deg);transform-origin:bottom}
-.tiles div{aspect-ratio:1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:25px;color:#fff;background:#ffffff12}
-.tiles div.v{box-shadow:inset 0 2px 0 #fff6,inset 0 -5px 0 #0005}.tiles div.pop{animation:pop .22s}@keyframes pop{50%{transform:scale(1.14)}}
-.mines{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:400px;margin:0 auto 10px}
-.mines button{padding:0;aspect-ratio:1;border-radius:8px;box-shadow:inset 0 2px 0 #fff3,inset 0 -4px 0 #0005;background:#ffffff26}.mines button.open{background:#0005;box-shadow:inset 0 2px 5px #0008;animation:pop .2s}
-.list{max-width:420px;margin:auto}.list div{display:flex;gap:12px;align-items:center;padding:13px 15px;margin-bottom:7px;border-radius:15px;background:var(--card);border:1px solid var(--line);animation:in .4s backwards}
-.list div.me{border-color:var(--a)}.list b{width:28px}.list span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw{height:86px;border-radius:18px;display:flex;align-items:flex-end;justify-content:center;padding:9px;font-weight:700;border:2px solid transparent;box-shadow:0 12px 22px -10px #000a}.sw.on{border-color:var(--a)}
-.bit{position:fixed;width:8px;height:13px;pointer-events:none;z-index:8;animation:fall 2s cubic-bezier(.3,.2,.6,1) forwards}@keyframes fall{to{transform:translate3d(var(--x),105vh,0) rotate3d(1,1,.3,900deg)}}
-#toast{position:fixed;left:16px;right:16px;bottom:28px;background:#000e;color:#fff;padding:14px;border-radius:14px;transition:.3s;transform:translateY(200px);z-index:9}#toast.show{transform:none}
+.cube{width:80px;height:80px;perspective:420px}.cube.hop{animation:hop 2.6s ease-in-out}
+@keyframes hop{25%{transform:translateY(-40px)}55%{transform:translateY(0)}68%{transform:translateY(-12px)}80%{transform:translateY(0)}}
+.in{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 2.6s cubic-bezier(.25,.6,.25,1)}
+.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;border-radius:14px;background:linear-gradient(145deg,#fff,#cfd2da);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face i{width:14px;height:14px;border-radius:50%;background:#101014;place-self:center;visibility:hidden}.face i.on{visibility:visible}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;max-width:400px;margin:0 auto 10px;border-radius:20px;background:#0006;touch-action:none}
+.tiles div{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#ffffff14}
+.tiles div.v{box-shadow:inset 0 -4px 0 #0004}.tiles div.pop{animation:pop .18s}@keyframes pop{50%{transform:scale(1.1)}}
+.list{max-width:420px;margin:auto}.list>*{display:flex;width:100%;gap:12px;align-items:center;padding:13px 15px;margin-bottom:6px;border-radius:14px;background:var(--card);text-align:left}
+.list .me{box-shadow:inset 0 0 0 2px var(--a)}.list b{width:28px;text-align:center}.list span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list small{color:var(--mut)}
+.medal{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;color:#2a1c00;background:linear-gradient(145deg,#ffe58a,#d99a10)}.m1{background:linear-gradient(145deg,#f4f6fa,#9aa3b2)}.m2{background:linear-gradient(145deg,#f5c08a,#a85d24)}
+.sw{height:92px;border-radius:20px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px;font-weight:600}.sw.on{box-shadow:0 0 0 2.5px var(--a)}.sw u{width:18px;height:18px;border-radius:50%;text-decoration:none}
+.bit{position:fixed;width:7px;height:12px;border-radius:2px;pointer-events:none;z-index:8;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translate3d(var(--x),105vh,0) rotate(620deg)}}
+#toast{position:fixed;left:16px;right:16px;bottom:24px;background:#1c1c1ef2;color:#fff;padding:14px;border-radius:16px;transition:.25s;transform:translateY(140px);opacity:0;z-index:9;pointer-events:none}#toast.show{transform:none;opacity:1}
 </style></head><body>
-<div id="bg"><i style="width:320px;height:320px;left:-60px;top:20px"></i><i style="width:260px;height:260px;right:-40px;top:42%;animation-delay:-5s"></i><i style="width:200px;height:200px;left:20%;bottom:0;animation-delay:-9s"></i></div>
+<div id="bg"></div>
 <div id="game"></div><div id="modal"></div><div id="toast"></div>
 <script>
 const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
@@ -89,49 +83,35 @@ let theme = 'mono';
 try { const t = localStorage.getItem('theme'); if (Object.hasOwn(THEMES, t)) theme = t; } catch {}
 function paint() {
   const [, a, b, c] = THEMES[theme], light = LIGHT.includes(theme), s = document.body.style;
-  s.setProperty('--bg1', a); s.setProperty('--bg2', b); s.setProperty('--a', c);
+  s.setProperty('--bg1', a); s.setProperty('--bg2', b); s.setProperty('--a', c); document.documentElement.style.setProperty('--bg1', a); document.documentElement.style.setProperty('--bg2', b);
   s.setProperty('--af', light ? '#fff' : '#000'); s.setProperty('--fg', light ? '#121214' : '#fff');
+  document.documentElement.style.background = b;
+  // спокойный неподвижный градиент: не тормозит
+  $('#bg').style.background = `radial-gradient(90% 55% at 15% 0%,${c}2e,transparent 70%),radial-gradient(80% 50% at 100% 35%,${c}17,transparent 70%),linear-gradient(180deg,${a},${b} 80%)`;
   document.body.classList.toggle('light', light);
   try { tg.setHeaderColor(a); tg.setBackgroundColor(b); } catch {}
 }
-const parallax = (x, y) => $('#bg').style.transform = `translate3d(${x * 22}px,${y * 22}px,0)`;
-addEventListener('pointermove', e => parallax(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
-addEventListener('deviceorientation', e => { if (e.gamma != null) parallax(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30))); });
-
 // ---------- значки и камни ----------
 const svg = b => `<svg viewBox="0 0 100 100">${b}</svg>`;
-const cut = (pts, c, top) => {
-  const p = pts.split(' ');
-  return `<polygon points="${pts}" fill="${c}" stroke="#fff9" stroke-width="2" stroke-linejoin="round"/>` + p.map((a, i) => `<polygon points="${a} ${p[(i + 1) % p.length]} 50,50" fill="${i < p.length / 2 ? '#000' : '#fff'}" opacity="${[.06, .25, .4, .14][i % 4]}"/>`).join('') + `<polygon points="${top}" fill="#fff" opacity=".5"/>`;
-};
-const GEMS = [
-  svg(cut('22,16 78,16 96,40 50,92 4,40', '#8fd6f8', '22,16 78,16 62,40 38,40')), svg(cut('50,6 82,52 78,78 50,94 22,78 18,52', '#f5b71c', '50,6 62,54 50,70 38,54')),
-  svg(cut('26,10 74,10 90,26 90,74 74,90 26,90 10,74 10,26', '#e62e65', '30,28 70,28 72,58 28,42')), svg(cut('30,6 70,6 82,18 82,82 70,94 30,94 18,82 18,18', '#3fbf38', '34,22 66,22 34,70')),
-  svg(cut('50,6 82,40 66,92 34,92 18,40', '#8e48e0', '50,6 66,40 50,56 34,40')), svg(cut('50,6 90,28 90,72 50,94 10,72 10,28', '#2370e6', '50,6 90,28 52,50 22,36')),
-];
 const block = (x, y, c) => `<path d="M${x} ${y}h28v28h-28z" fill="${c}"/><path d="M${x} ${y}l7-7h28l-7 7z" fill="#fff" opacity=".55"/><path d="M${x + 28} ${y}l7-7v28l-7 7z" fill="#000" opacity=".35"/>`;
 const ICONS = {
-  match3: GEMS[0],
   basketball: svg('<defs><radialGradient id="bb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffbd7a"/><stop offset="1" stop-color="#b94a0e"/></radialGradient></defs><circle cx="50" cy="50" r="43" fill="url(#bb)"/><path d="M7 50H93M50 7V93M20 20C45 36 45 64 20 80M80 20C55 36 55 64 80 80" stroke="#48200a" stroke-width="3" fill="none"/>'),
   bowling: svg('<path d="M38 8c15 0 14 22 8 32 12 18 14 36 4 52H26C16 76 18 58 30 40 24 30 23 8 38 8z" fill="#f4f5f8"/><path d="M28 31h20" stroke="#e23d6d" stroke-width="6"/><circle cx="70" cy="70" r="25" fill="#3451b5"/><g fill="#0b1030"><circle cx="64" cy="61" r="4"/><circle cx="76" cy="60" r="4"/><circle cx="72" cy="72" r="4"/></g>'),
   dice: svg('<g transform="rotate(-9 50 50)"><rect x="16" y="16" width="70" height="70" rx="16" fill="#aeb4c2"/><rect x="11" y="11" width="70" height="70" rx="16" fill="#f7f8fb"/><g fill="#15131f"><circle cx="28" cy="29" r="7"/><circle cx="46" cy="46" r="7"/><circle cx="64" cy="63" r="7"/></g></g>'),
   tetris: svg(block(8, 30, '#8e48e0') + block(36, 30, '#8e48e0') + block(36, 58, '#f5b71c') + block(64, 58, '#2370e6')),
   g2048: svg('<rect x="12" y="16" width="76" height="76" rx="16" fill="#a86a10"/><rect x="12" y="8" width="76" height="76" rx="16" fill="#f5b71c"/><text x="50" y="57" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="system-ui">2048</text>'),
   snake: svg('<path d="M16 78C16 55 46 66 48 50S30 32 40 20s34-6 40 10" fill="none" stroke="#2f9e44" stroke-width="19" stroke-linecap="round"/><path d="M16 78C16 55 46 66 48 50S30 32 40 20s34-6 40 10" fill="none" stroke="#8ce99a" stroke-width="6" stroke-linecap="round"/><circle cx="82" cy="34" r="12" fill="#37b24d"/><circle cx="85" cy="31" r="3" fill="#000"/><circle cx="24" cy="24" r="10" fill="#e23d6d"/>'),
-  mines: svg('<circle cx="47" cy="58" r="33" fill="#23252d"/><circle cx="36" cy="46" r="10" fill="#fff" opacity=".28"/><path d="M62 30l12-14" stroke="#c9a06a" stroke-width="6" fill="none"/><path d="M80 4l3 10 10-2-8 8 6 8-11-3-6 9v-11l-10-3 10-4z" fill="#ffc53d"/>'),
   bonus: svg('<rect x="14" y="40" width="72" height="50" rx="8" fill="#e23d6d"/><rect x="8" y="27" width="84" height="19" rx="6" fill="#ff6a92"/><path d="M50 27v63" stroke="#ffd56a" stroke-width="12"/><path d="M50 27C30 3 11 24 50 27 89 24 70 3 50 27z" fill="none" stroke="#ffd56a" stroke-width="7"/>'),
   top: svg('<path d="M26 10h48v22c0 34-48 34-48 0z" fill="#ffc53d"/><path d="M26 18H10c0 20 10 26 20 26M74 18h16c0 20-10 26-20 26" stroke="#ffc53d" stroke-width="7" fill="none"/><path d="M44 54h12v20H44zM30 74h40v14H30z" fill="#c98e14"/>'),
   theme: svg('<circle cx="50" cy="50" r="42" fill="#f1f3f8"/><circle cx="32" cy="36" r="9" fill="#e23d6d"/><circle cx="54" cy="27" r="9" fill="#f5b71c"/><circle cx="72" cy="44" r="9" fill="#3fbf38"/><circle cx="34" cy="62" r="9" fill="#2370e6"/><circle cx="62" cy="68" r="11" fill="#444a58"/>'),
 };
 const GAMES = {
-  match3: ['Три в ряд', () => match3(), '800 очков ×1 · 1400 ×2 · 2000 ×3'],
   basketball: ['Баскетбол', () => basketball(), '2 попадания ×0,5 · 3 ×1 · 4 ×2 · 5 ×3,5'],
-  bowling: ['Боулинг', () => bowling(), '7–8 кеглей ×1 · 9 ×1,5 · страйк ×3'],
+  bowling: ['Боулинг', () => bowling(), '8 кеглей ×1 · 9 ×1,5 · страйк ×3'],
   dice: ['Кубики', () => dice(), 'Больше, чем у бота: ×2. Ничья в пользу бота'],
   tetris: ['Тетрис', () => tetris(), '700 очков ×1 · 1500 ×2 · 3000 ×3'],
   g2048: ['2048', () => g2048(), '2500 очков ×1 · 5000 ×2 · 10000 ×3'],
   snake: ['Змейка', () => snake(), '16 яблок ×1 · 28 ×2 · 40 ×3'],
-  mines: ['Сапёр', () => mines(), '24 клетки ×1 · 35 ×1,5 · всё поле ×3'],
 };
 
 // ---------- окна и экраны ----------
@@ -151,7 +131,7 @@ function back() {
 tg.BackButton?.onClick(back);
 const paused = () => $('#modal').className === 'show';
 function confetti() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 36; i++) {
     const c = document.createElement('i'); c.className = 'bit';
     c.style.cssText = `left:${Math.random() * 100}%;top:-20px;background:hsl(${Math.random() * 360},90%,62%);--x:${Math.random() * 160 - 80}px;animation-delay:${Math.random() * .6}s`;
     document.body.append(c); setTimeout(() => c.remove(), 2800);
@@ -160,10 +140,10 @@ function confetti() {
 const tile = (id, icon, name, i) => `<button class="tile" data-id="${id}" style="animation-delay:${i * .045}s">${icon}<b>${name}</b></button>`;
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
-  const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000']] : [])];
+  const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать фишки']] : [])];
   $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Выберите игру</p>${tiles(['Фишки', me.coins, 'bal'], ['Победы', me.wins, 'w'], ['Поражения', me.losses, 'l'])}
     <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, ICONS[id], g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, ICONS[id] || ICONS.bonus, n, i + 8)).join('')}</div>`;
-  const act = { bonus, top: () => leaderboard('coins'), theme: themes, take };
+  const act = { bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
   document.querySelectorAll('.tile').forEach(t => t.onclick = () => { tick(); (act[t.dataset.id] || (() => intro(t.dataset.id)))(); });
 }
 async function take() { await call('take'); buzz('success'); toast('+10 000 фишек'); menu(); }
@@ -174,21 +154,43 @@ async function bonus() {
 }
 function intro(id) {
   tg.BackButton?.show();
-  modal(`<h2>${GAMES[id][0]}</h2>${ICONS[id]}<p class="sub">${GAMES[id][2]}</p><div class="row">${[10, 50, 100, 500].map(v => `<button data-v="${v}" class="${v === bet ? 'on' : ''}">${v}</button>`).join('')}</div>` +
-    button(`Играть за ${bet}`, true, () => GAMES[id][1]()) + (id === 'dice' ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
-  document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { bet = +b.dataset.v; intro(id); });
+  bet = Math.max(1, Math.min(bet, me.coins || 1));
+  modal(`<h2>${GAMES[id][0]}</h2>${ICONS[id]}<p class="sub">${GAMES[id][2]}</p>
+    <input id="amount" inputmode="numeric" pattern="[0-9]*" value="${bet}" aria-label="Ставка">
+    <div class="row">${[['10', 10], ['100', 100], ['500', 500], ['½', Math.floor(me.coins / 2)], ['Всё', me.coins]].map(([n, v]) => `<button data-v="${v}">${n}</button>`).join('')}</div>` +
+    button('Играть', true, () => {
+      const v = Number($('#amount').value);
+      if (!Number.isSafeInteger(v) || v < 1) return toast('Введите ставку от 1');
+      if (v > me.coins) return toast(`У вас только ${me.coins}`);
+      bet = v; $('#amount').blur(); GAMES[id][1]();
+    }) + (id === 'dice' ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
+  document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { $('#amount').value = Math.max(1, +b.dataset.v); tick(); });
+}
+// админ: выдать фишки любому игроку
+async function admin() {
+  const j = await call('players');
+  screen(`<h2>Выдать фишки</h2><p class="sub">Выберите игрока или введите его Telegram ID</p>
+    <input id="pid" inputmode="numeric" placeholder="ID игрока"><input id="sum" inputmode="numeric" value="1000" placeholder="Сколько">
+    <button class="main wide" id="send">Выдать</button><button class="wide" id="cut">Списать</button>
+    <div class="list">${j.rows.map(r => `<button data-id="${r.id}"><span>${esc(r.name)}<br><small>${r.id}</small></span><strong>${r.coins}</strong></button>`).join('')}</div>`);
+  const send = async sign => {
+    const res = await call('give', { id: $('#pid').value.trim(), amount: sign * Number($('#sum').value) });
+    buzz('success'); toast(`${res.given.name}: теперь ${res.given.coins}`); admin();
+  };
+  $('#send').onclick = () => send(1); $('#cut').onclick = () => send(-1);
+  document.querySelectorAll('.list [data-id]').forEach(b => b.onclick = () => { $('#pid').value = b.dataset.id; scrollTo(0, 0); });
 }
 async function leaderboard(game) {
   const j = await call('top', { game });
   const names = { coins: 'Фишки', ...Object.fromEntries(Object.entries(GAMES).filter(([k]) => k !== 'dice').map(([k, g]) => [k, g[0]])) };
   screen(`<h2>Топ игроков</h2><div class="row tabs">${Object.entries(names).map(([k, n]) => `<button data-g="${k}" class="${k === game ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * .04}s"><b>${['🥇', '🥈', '🥉'][i] || i + 1}</b><span>${esc(r.name)}</span><strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
+    <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * .04}s"><b>${i < 3 ? `<i class="medal m${i}" style="font-style:normal">${i + 1}</i>` : i + 1}</b><span>${esc(r.name)}</span><strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
     <p class="sub">${j.place ? `Ваше место: ${j.place} из ${j.players}` : ''}</p>`);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => leaderboard(b.dataset.g));
 }
 function themes() {
   screen(`<h2>Темы</h2><p class="sub">${Object.keys(THEMES).length} бесплатных</p><div class="grid">${Object.entries(THEMES).map(([k, [n, a, b, c]]) =>
-    `<button class="sw ${k === theme ? 'on' : ''}" data-k="${k}" style="background:radial-gradient(circle at 70% 25%,${c} 0 13px,transparent 40px),linear-gradient(160deg,${a},${b});color:${LIGHT.includes(k) ? '#111' : '#fff'}">${n}</button>`).join('')}</div>`);
+    `<button class="sw ${k === theme ? 'on' : ''}" data-k="${k}" style="background:radial-gradient(90% 90% at 100% 0%,${c}66,transparent 70%),linear-gradient(160deg,${a},${b});color:${LIGHT.includes(k) ? '#111' : '#fff'}"><span>${n}</span><u style="background:${c}"></u></button>`).join('')}</div>`);
   document.querySelectorAll('.sw').forEach(s => s.onclick = () => { theme = s.dataset.k; try { localStorage.setItem('theme', theme); } catch {} paint(); const y = scrollY; themes(); scrollTo(0, y); });
 }
 function result(paid, id) {
@@ -235,8 +237,8 @@ const M = {
 let G = null;
 function engine() {
   if (G) return G;
-  const canvas = document.createElement('canvas'); canvas.id = 'gl'; canvas.width = 720; canvas.height = 960;
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  const canvas = document.createElement('canvas'); canvas.id = 'gl'; canvas.width = 600; canvas.height = 800;
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram();
@@ -268,7 +270,7 @@ function engine() {
   const loc = n => gl.getUniformLocation(pr, n), U = Object.fromEntries(['M', 'V', 'C', 'E', 'A', 'BG', 'alpha', 'mode'].map(n => [n, loc(n)]));
   const ap = gl.getAttribLocation(pr, 'p'), an = gl.getAttribLocation(pr, 'n');
   gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(an);
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   // поверхность по функции (u,v) -> [точка, нормаль]
   const mesh = (nu, nv, f) => {
     const data = [], idx = [];
@@ -280,7 +282,7 @@ function engine() {
     return { vb, ib, n: idx.length };
   };
   const TAU = Math.PI * 2;
-  const sphere = mesh(40, 28, (u, v) => { const a = u * TAU, b = v * Math.PI, p = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; return [...p, ...p]; });
+  const sphere = mesh(32, 22, (u, v) => { const a = u * TAU, b = v * Math.PI, p = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; return [...p, ...p]; });
   const PROFILE = [[0, 0], [0, .07], [.06, .1], [.16, .128], [.26, .115], [.37, .058], [.43, .046], [.5, .07], [.55, .066], [.585, .04], [.6, 0]];
   const pin = mesh(28, PROFILE.length - 1, (u, v) => {
     const i = Math.round(v * (PROFILE.length - 1)), [y, r] = PROFILE[i], [y0, r0] = PROFILE[Math.max(0, i - 1)], [y1, r1] = PROFILE[Math.min(PROFILE.length - 1, i + 1)];
@@ -291,13 +293,19 @@ function engine() {
   const wall = mesh(1, 1, (u, v) => [u * 2 - 1, v * 2 - 1, 0, 0, 0, -1]);
   const cyl = mesh(16, 1, (u, v) => { const a = u * TAU; return [Math.cos(a), v, Math.sin(a), Math.cos(a), 0, Math.sin(a)]; });
   const torus = r => mesh(48, 10, (u, v) => { const a = u * TAU, b = v * TAU, k = 1 + r * Math.cos(b); return [Math.cos(a) * k, r * Math.sin(b), Math.sin(a) * k, Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; });
+  // кубик со скруглёнными гранями
+  const pw = (x, e) => Math.sign(x) * Math.abs(x) ** e;
+  const box = mesh(32, 24, (u, v) => {
+    const a = u * TAU, b = v * Math.PI - Math.PI / 2, at = e => [pw(Math.cos(b), e) * pw(Math.cos(a), e), pw(Math.sin(b), e), pw(Math.cos(b), e) * pw(Math.sin(a), e)];
+    return [...at(.22), ...at(1.78)];
+  });
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   G = {
-    canvas, gl, sphere, pin, plane, wall, cyl, rim: torus(.055), ring: torus(.012), rgb,
-    frame(eye, pitch, fov = 2.1) {
+    canvas, gl, sphere, pin, box, plane, wall, cyl, rim: torus(.055), ring: torus(.012), rgb,
+    frame(eye, pitch, fov = 2.1, clear = 1) {
       const [, top, bottom, accent] = THEMES[theme], bg = rgb(bottom).map((c, i) => c * .5 + rgb(top)[i] * .15);
       gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true);
-      gl.clearColor(...bg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.clearColor(...bg, clear); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniformMatrix4fv(U.V, false, M.all(M.proj(fov, canvas.width / canvas.height, .1, 40), M.rot(1, 0, 0, pitch), M.s(1, 1, -1), M.t(-eye[0], -eye[1], -eye[2])));
       gl.uniform3fv(U.E, eye); gl.uniform3fv(U.A, rgb(accent)); gl.uniform3fv(U.BG, bg);
     },
@@ -338,6 +346,39 @@ function thrower(canvas, drag, go) {
 function stage(title, a, b) {
   screen(`${tiles(a, b, ['Ставка', bet, 'st'])}<p class="sub" id="info">${title}</p><div id="slot"></div>`);
   const e = engine(); $('#slot').append(e.canvas); return e;
+}
+
+// ---------- объёмные значки: рисуются тем же 3D-движком ----------
+function makeIcons() {
+  const g = engine(); if (!g) return;
+  const c = g.canvas, w = c.width, h = c.height; c.width = c.height = 220;
+  const tilt = M.mul(M.rot(1, 0, 0, -.45), M.rot(0, 1, 0, .6));
+  const at = (x, y, z, sx, sy = sx, sz = sx) => M.all(M.t(x, y, z), M.s(sx, sy, sz));
+  const ball = (x, y, z, r, col, mode = 0) => g.draw(g.sphere, M.all(M.t(x, y, z), tilt, M.s(r)), col, mode);
+  const cube = (x, y, z, s, col, turn = tilt) => g.draw(g.box, M.all(turn, M.t(x, y, z), M.s(s)), col);
+  const coin = (x, y, z) => { g.draw(g.cyl, at(x, y, z, .55, .16, .55), '#d99a10'); g.draw(g.sphere, at(x, y + .16, z, .55, .05, .55), '#ffd54a'); };
+  const scenes = {
+    basketball: () => ball(0, 0, 0, .95, '#e8701c', 1),
+    bowling: () => { g.draw(g.pin, M.all(M.t(-.32, -.95, .3), M.s(3.1)), '#f6f6f2', 3); ball(.45, -.42, -.35, .52, '#2a3da8'); for (const [x, y] of [[.34, -.22], [.52, -.24], [.44, -.4]]) ball(x, y, -.86, .055, '#05071a'); },
+    dice: () => {
+      const s = .62; cube(0, 0, 0, s, '#f4f5f8');
+      const dot = p => g.draw(g.sphere, M.all(tilt, M.t(...p), M.s(.1)), '#15131f');
+      dot([0, 0, -s]); for (const k of [-.28, .28]) dot([k, s, k]); for (const k of [-.3, 0, .3]) dot([-s, k, k]);
+    },
+    tetris: () => { for (const [x, y, col] of [[-.6, .3, '#a04fe8'], [0, .3, '#a04fe8'], [.6, .3, '#a04fe8'], [0, -.3, '#f5b71c']]) cube(x, y, 0, .29, col); },
+    g2048: () => { for (const [x, y, col] of [[-.38, .38, '#f5b71c'], [.38, .38, '#e8833a'], [-.38, -.38, '#e0473f'], [.38, -.38, '#7a46d6']]) cube(x, y, 0, .36, col); },
+    snake: () => { for (let i = 0; i < 9; i++) ball(-.8 + i * .18, Math.sin(i * .85) * .38 - .1, 0, .17 + i * .012, '#37b24d'); ball(.72, .35, -.25, .06, '#000000'); ball(-.55, .65, 0, .17, '#e23d6d'); },
+    bonus: () => { g.draw(g.box, M.all(tilt, at(0, -.2, 0, .62, .48, .62)), '#e23d6d'); g.draw(g.box, M.all(tilt, at(0, .34, 0, .72, .14, .72)), '#ff6a92'); g.draw(g.box, M.all(tilt, at(0, -.05, 0, .12, .56, .74)), '#ffd56a'); for (const x of [-.18, .18]) g.draw(g.ring, M.all(tilt, M.t(x, .64, 0), M.rot(1, 0, 0, 1.57), M.s(.17, 2.5, .17)), '#ffd56a'); },
+    top: () => { g.draw(g.sphere, at(0, .3, 0, .6, .68, .6), '#ffc53d'); g.draw(g.cyl, at(0, -.65, 0, .14, .45, .14), '#d99a10'); g.draw(g.box, at(0, -.75, 0, .48, .16, .4), '#c98e14'); for (const x of [-.6, .6]) g.draw(g.rim, M.all(M.t(x, .4, 0), M.rot(1, 0, 0, 1.57), M.s(.27)), '#ffc53d'); },
+    theme: () => { [['#e23d6d', -.45, .35], ['#f5b71c', .2, .52], ['#3fbf38', .55, -.08], ['#2370e6', .05, -.5], ['#a04fe8', -.55, -.3]].forEach(([col, x, y]) => ball(x, y, 0, .34, col)); },
+    take: () => { for (let i = 0; i < 5; i++) coin(Math.sin(i * 2) * .06, -.7 + i * .26, 0); },
+    give: () => { for (let i = 0; i < 3; i++) coin(-.35, -.7 + i * .26, .1); coin(.35, .35, -.2); ball(.35, -.5, -.2, .24, '#3fbf38'); },
+  };
+  for (const [name, draw] of Object.entries(scenes)) {
+    g.frame([0, .6, -3], .2, 2.45, 0); draw();
+    ICONS[name] = `<img alt="" src="${c.toDataURL()}">`;
+  }
+  c.width = w; c.height = h;
 }
 
 // ---------- баскетбол ----------
@@ -421,7 +462,7 @@ function bowlState(aim, power) {
   const pins = [];
   for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) pins.push({ x: (i - row / 2) * .46, z: 3.4 + row * .42, y: 0, vx: 0, vy: 0, vz: 0, fall: 0, dir: 0, w: 0, yaw: 0, spin: 0, hit: false });
   const speed = 3 + Math.min(1.2, power) * 2.2, tx = Math.max(-1, Math.min(1, aim)) * 1.1;
-  return { pins, ball: { x: 0, z: -.5, vx: (tx + (Math.random() - .5) * .34) / 3.9 * speed, vz: speed }, t: 0 };
+  return { pins, ball: { x: 0, z: -.5, vx: (tx + (Math.random() - .5) * .62) / 3.9 * speed, vz: speed }, t: 0 };
 }
 function knock(p, vx, vz, power) {
   const jitter = (Math.random() - .5) * 1.1, c = Math.cos(jitter), s = Math.sin(jitter);
@@ -448,7 +489,7 @@ function bowlStep(s, dt) {
     const speed = Math.hypot(p.vx, p.vz);
     if (speed > .9) for (const q of s.pins) if (!q.hit && !(p.tried ||= new Set()).has(q)) {
       const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
-      if (d < .44 && dx * p.vx + dz * p.vz > 0) { p.tried.add(q); if (Math.random() > .65) continue; knock(q, (dx / d + p.vx / speed) / 2 * speed, (dz / d + p.vz / speed) / 2 * speed, .85); p.vx *= .75; p.vz *= .75; }
+      if (d < .44 && dx * p.vx + dz * p.vz > 0) { p.tried.add(q); if (Math.random() > .5) continue; knock(q, (dx / d + p.vx / speed) / 2 * speed, (dz / d + p.vz / speed) / 2 * speed, .85); p.vx *= .75; p.vz *= .75; }
     }
   }
   return s;
@@ -473,20 +514,19 @@ async function bowling() {
     camz += (follow - camz) * Math.min(1, dt * 3);
     g.frame([(rolling ? s.ball.x * .25 : Math.sin(time * .8) * .06) + Math.sin(time * 60) * shake * .03, 1.95, camz], .27);
     const accent = THEMES[theme][3], b = s.ball;
-    const things = (mirror) => {
-      const flip = mirror ? M.s(1, -1, 1) : M.id(), a = mirror ? .28 : 1;
+    const things = () => {
       for (const p of s.pins) {
         const ax = Math.cos(p.dir), az = -Math.sin(p.dir);
-        g.draw(g.pin, M.all(flip, M.t(p.x, p.y + Math.sin(p.fall) * .17, p.z), M.rot(ax, 0, az, p.fall), M.rot(0, 1, 0, p.yaw), M.s(PIN_H)), '#f6f6f2', 3, a);
+        g.draw(g.pin, M.all(M.t(p.x, p.y + Math.sin(p.fall) * .17, p.z), M.rot(ax, 0, az, p.fall), M.rot(0, 1, 0, p.yaw), M.s(PIN_H)), '#f6f6f2', 3);
       }
-      if (b.z < 5.6) g.draw(g.sphere, M.all(flip, M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.s(.24)), '#2a3da8', 0, a);
-      if (b.z < 5.6) for (const [hx, hy] of [[-.2, .55], [.2, .55], [0, .25]]) {
+      if (b.z >= 5.6) return;
+      g.draw(g.sphere, M.all(M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.s(.24)), '#2a3da8');
+      for (const [hx, hy] of [[-.2, .55], [.2, .55], [0, .25]]) {
         const hz = -Math.sqrt(1 - hx * hx - hy * hy);
-        g.draw(g.sphere, M.all(flip, M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.t(hx * .232, hy * .232, hz * .232), M.s(.028)), '#05071a', 4, a);
+        g.draw(g.sphere, M.all(M.t(b.x, .24, b.z), M.rot(1, 0, 0, roll), M.t(hx * .232, hy * .232, hz * .232), M.s(.028)), '#05071a', 4);
       }
     };
-    things(true); g.clearDepth();
-    g.draw(g.plane, M.all(M.t(0, 0, 1.6), M.s(1.25, 1, 4.1)), '#c8904a', 2, .84);
+    g.draw(g.plane, M.all(M.t(0, 0, 1.6), M.s(1.25, 1, 4.1)), '#c8904a', 2);
     for (const side of [-1, 1]) {
       g.draw(g.plane, M.all(M.t(side * 1.42, -.01, 1.6), M.s(.17, 1, 4.1)), '#14161d');
       g.rod([side * 1.6, .06, -2.5], [side * 1.6, .06, 5.7], .035, accent);
@@ -497,7 +537,7 @@ async function bowling() {
     g.rod([-1.6, 1.25, 5.75], [1.6, 1.25, 5.75], .04, accent);
     for (const p of s.pins) g.shadow(p.x, p.z, .22, .55);
     if (b.z < 5.6) g.shadow(b.x, b.z, .36, .7);
-    things(false);
+    things();
   });
 }
 
@@ -530,70 +570,6 @@ function dice() {
     set('res', j.reward > bet ? `Победа +${bet}` : `Проигрыш −${bet}`);
     set('bal', me.coins); buzz(j.reward > bet ? 'success' : 'error'); if (j.reward > bet) confetti();
     $('#go').disabled = false;
-  };
-}
-
-// ---------- три в ряд ----------
-async function match3() {
-  await begin('match3');
-  screen(`${tiles(['Очки', 0, 'score'], ['Ходы', 16, 'moves'], ['Ставка', bet, 'st'])}<div id="board"></div>`);
-  const v = view, N = 7;
-  let sel = null, moves = 16, score = 0, busy = false;
-  const place = (g, i) => { g.el.style.left = (i % N) * 100 / N + '%'; g.el.style.top = Math.floor(i / N) * 100 / N + '%'; };
-  const make = f => {
-    const el = document.createElement('div'), g = { f, el };
-    el.className = 'gem'; el.innerHTML = GEMS[f];
-    let from = null;
-    el.onpointerdown = e => { from = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); };
-    el.onpointerup = e => {
-      if (!from) return;
-      const dx = e.clientX - from[0], dy = e.clientY - from[1], i = b.indexOf(g); from = null;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return tap(i);
-      const j = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (i % N < N - 1 ? i + 1 : -1) : (i % N > 0 ? i - 1 : -1)) : i + (dy > 0 ? N : -N);
-      if (busy || j < 0 || j >= N * N) return;
-      b[sel]?.el.classList.remove('sel'); sel = i; tap(j);
-    };
-    $('#board').append(el); return g;
-  };
-  const rnd = () => Math.random() * 6 | 0;
-  const found = a => {
-    const s = new Set();
-    for (let i = 0; i < N * N; i++) {
-      if (i % N < N - 2 && a[i] === a[i + 1] && a[i] === a[i + 2]) [i, i + 1, i + 2].forEach(k => s.add(k));
-      if (i < N * (N - 2) && a[i] === a[i + N] && a[i] === a[i + 2 * N]) [i, i + N, i + 2 * N].forEach(k => s.add(k));
-    }
-    return [...s];
-  };
-  const start = Array.from({ length: N * N }, rnd);
-  for (let m; (m = found(start)).length;) m.forEach(i => start[i] = rnd());
-  const b = start.map(make); b.forEach(place);
-  const swap = (i, j) => { [b[i], b[j]] = [b[j], b[i]]; place(b[i], i); place(b[j], j); };
-  const tap = async i => {
-    if (busy || !moves || v !== view) return;
-    const near = sel !== null && Math.abs(sel % N - i % N) + Math.abs((sel / N | 0) - (i / N | 0)) === 1;
-    if (!near) { b[sel]?.el.classList.remove('sel'); sel = i; b[i].el.classList.add('sel'); return; }
-    const j = sel; sel = null; busy = true; b[j].el.classList.remove('sel');
-    swap(i, j); await sleep(240);
-    if (!found(b.map(g => g.f)).length) { swap(i, j); await sleep(240); busy = false; return; }
-    moves--; set('moves', moves);
-    for (let m, combo = 1; (m = found(b.map(g => g.f))).length; combo++) {
-      score += m.length * 10 * combo; set('score', score); tick();
-      m.forEach(k => b[k].el.classList.add('pop')); await sleep(260);
-      m.forEach(k => { b[k].el.remove(); b[k] = null; });
-      for (let c = 0; c < N; c++) {
-        const keep = [];
-        for (let row = N - 1; row >= 0; row--) if (b[row * N + c]) keep.push(b[row * N + c]);
-        for (let row = N - 1, n = 0; row >= 0; row--, n++) {
-          let g = keep[n];
-          if (!g) { g = make(rnd()); g.el.style.left = c * 100 / N + '%'; g.el.style.top = -100 / N * (n - keep.length + 1) + '%'; g.el.offsetTop; }
-          b[row * N + c] = g; place(g, row * N + c);
-        }
-      }
-      await sleep(360);
-      if (v !== view) return;
-    }
-    busy = false;
-    if (!moves) finish('match3', Math.min(score, 20000), v);
   };
 }
 
@@ -697,32 +673,7 @@ async function snake() {
   });
 }
 
-// ---------- сапёр ----------
-async function mines() {
-  await begin('mines');
-  screen(`${tiles(['Открыто', 0, 'score'], ['Мин', 13, 'm'], ['Ставка', bet, 'st'])}<div class="mines" id="f"></div><button class="wide" id="flag">Режим: открывать</button><button class="wide" id="end">Забрать выплату</button>`);
-  const v = view, N = 8, bomb = new Set(), open = new Set(), flags = new Set(); let flagging = false, over = false;
-  const near = i => { const x = i % N, y = i / N | 0, r = []; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) if ((dx || dy) && x + dx >= 0 && x + dx < N && y + dy >= 0 && y + dy < N) r.push((y + dy) * N + x + dx); return r; };
-  const cells = [...Array(N * N)].map((_, i) => { const b = document.createElement('button'); b.onclick = () => press(i); $('#f').append(b); return b; });
-  const reveal = i => {
-    if (open.has(i) || flags.has(i)) return;
-    open.add(i); const n = near(i).filter(k => bomb.has(k)).length;
-    cells[i].className = 'open'; cells[i].textContent = n || ''; cells[i].style.color = ['', '#6cb6ff', '#7ee787', '#ff7b72', '#d2a8ff'][n] || '#ffa657';
-    if (!n) near(i).forEach(reveal);
-  };
-  const press = i => {
-    if (over || open.has(i)) return;
-    if (flagging) { flags.has(i) ? flags.delete(i) : flags.add(i); cells[i].textContent = flags.has(i) ? '🚩' : ''; return; }
-    if (flags.has(i)) return;
-    if (!bomb.size) { const safe = new Set([i, ...near(i)]); while (bomb.size < 13) { const k = Math.random() * N * N | 0; if (!safe.has(k)) bomb.add(k); } }
-    if (bomb.has(i)) { over = true; bomb.forEach(k => cells[k].textContent = '💣'); buzz('error'); sleep(1200).then(() => finish('mines', open.size, v)); return; }
-    reveal(i); tick(); set('score', open.size);
-    if (open.size === N * N - 13) { over = true; finish('mines', open.size, v); }
-  };
-  $('#flag').onclick = () => { flagging = !flagging; $('#flag').textContent = flagging ? 'Режим: ставить флажки' : 'Режим: открывать'; };
-  $('#end').onclick = () => { if (!over) { over = true; finish('mines', open.size, v); } };
-}
-
 paint();
+try { makeIcons(); } catch (e) { console.error(e); }
 call('me').then(menu).catch(() => $('#game').textContent = 'Откройте игру через бота в Telegram');
 </script></body></html>
