@@ -10,15 +10,16 @@ if (!TOKEN) { console.error('Задайте BOT_TOKEN'); process.exit(1); }
 const DB = path.join(__dirname, 'db.json');
 const db = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB)) : { users: {}, payments: {} };
 const save = () => fs.writeFileSync(DB, JSON.stringify(db));
-const user = id => db.users[id] ||= { coins: 100, bonusDay: '', skins: ['classic'], skin: 'classic', round: null, wins: 0, losses: 0 };
+const user = id => db.users[id] ||= { coins: START, bonusAt: 0, skins: ['classic'], skin: 'classic', round: null, wins: 0, losses: 0 };
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
-const ENTRY = 10, REFILL = 1000, BETS = [10, 50, 100, 500];
-const OWNER = process.env.OWNER_ID; // ваш Telegram ID: бот пускает только вас
-if (!OWNER) { console.error('Задайте OWNER_ID'); process.exit(1); }
+const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, BETS = [10, 50, 100, 500];
+// админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. У них бесконечные фишки.
+const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
 function stake(u, bet) {
   if (!BETS.includes(bet)) throw new Error('Недопустимая ставка');
-  if (u.coins < bet) throw new Error('Не хватает фишек, пополните баланс');
+  if (u.admin) return;
+  if (u.coins < bet) throw new Error('Не хватает фишек, дождитесь бонуса');
   u.coins -= bet;
 }
 const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
@@ -50,17 +51,18 @@ function auth(initData) {
   return JSON.parse(p.get('user'));
 }
 
-const profile = u => ({ coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, shop: SKINS, entry: ENTRY });
+const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, shop: SKINS, entry: ENTRY });
 
 function settle(u, reward, bet) {
-  u.coins += reward;
+  if (!u.admin) u.coins += reward;
   reward > bet ? u.wins++ : reward < bet ? u.losses++ : 0;
 }
 
 const api = {
   me: u => profile(u),
   bonus(u) {
-    u.coins += REFILL; return profile(u);
+    if (Date.now() - (u.bonusAt || 0) < DAY) throw new Error('Бонус доступен раз в 24 часа');
+    u.bonusAt = Date.now(); u.coins += BONUS; return profile(u);
   },
   dice(u, { bet }) {   // кости бросает сервер, шансы у игрока и бота одинаковые
     stake(u, bet);
@@ -114,8 +116,9 @@ http.createServer(async (req, res) => {
     const body = JSON.parse(raw || '{}');
     const tgUser = auth(body.initData);
     if (!tgUser) return send(401, { error: 'Откройте игру из Telegram' });
-    if (String(tgUser.id) !== OWNER) return send(403, { error: 'Это личный бот' });
-    const result = await api[name](user(tgUser.id), body, tgUser);
+    const u = user(tgUser.id);
+    u.admin = ADMINS.has(String(tgUser.id));
+    const result = await api[name](u, body, tgUser);
     save(); send(200, result);
   } catch (e) { send(400, { error: e.message }); }
 }).listen(PORT, () => console.log('Сервер на порту ' + PORT));
@@ -129,7 +132,7 @@ async function onUpdate(up) {
     return tg('answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok, ...(!ok && { error_message: 'Покупка недоступна' }) });
   }
   const m = up.message;
-  if (!m || String(m.from?.id) !== OWNER) return;
+  if (!m) return;
   if (m.successful_payment) {
     const pay = m.successful_payment, [id, skin] = pay.invoice_payload.split(':');
     const u = user(id);
@@ -142,7 +145,7 @@ async function onUpdate(up) {
   if (m.text?.startsWith('/paysupport'))
     return tg('sendMessage', { chat_id: m.chat.id, text: 'Опишите проблему с оплатой в ответном сообщении: ' + (process.env.SUPPORT || '@ваш_аккаунт') });
   if (m.text?.startsWith('/start'))
-    return tg('sendMessage', { chat_id: m.chat.id, text: 'Играйте на бесплатные монеты!',
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'Играйте на бесплатные фишки!',
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
 
