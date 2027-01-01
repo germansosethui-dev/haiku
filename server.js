@@ -14,25 +14,21 @@ const user = id => db.users[id] ||= { coins: START, bonusAt: 0, skins: ['classic
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
 const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, MAX_BET = 1e9;
-// админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать фишки без ограничений.
+// админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать xanax без ограничений.
 const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
 function stake(u, bet) {
   if (!Number.isSafeInteger(bet) || bet < 1 || bet > MAX_BET) throw new Error('Недопустимая ставка');
-  if (u.coins < bet) throw new Error('Не хватает фишек, дождитесь бонуса');
+  if (u.coins < bet) throw new Error('Не хватает xanax, дождитесь бонуса');
   u.coins -= bet;
 }
 const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
   basketball: [[5, 35], [4, 20], [3, 10], [2, 5]],
   bowling:    [[10, 30], [9, 15], [8, 10]],
-  tetris:     [[3000, 30], [1500, 20], [700, 10]],
   g2048:      [[10000, 30], [5000, 20], [2500, 10]],
-  snake:      [[40, 30], [28, 20], [16, 10]],
 };
-const MAX = { basketball: 5, bowling: 10, tetris: 200000, g2048: 200000, snake: 400 };
-const MIN_MS = { basketball: 3000, bowling: 500, tetris: 3000, g2048: 3000, snake: 1500 };
-const TAKE = 10000;   // сколько фишек админ берёт за раз
-const SKINS = { neon: { title: 'Неоновая тема', price: 25 }, gold: { title: 'Золотая тема', price: 50 } };
-
+const MAX = { basketball: 5, bowling: 10, g2048: 200000 };
+const MIN_MS = { basketball: 3000, bowling: 500, g2048: 3000 };
+const TAKE = 10000;   // сколько xanax админ берёт за раз
 // ---------- Telegram ----------
 async function tg(method, body) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
@@ -53,7 +49,7 @@ function auth(initData) {
   return JSON.parse(p.get('user'));
 }
 
-const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, shop: SKINS, entry: ENTRY });
+const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, entry: ENTRY });
 
 function settle(u, reward, bet) {
   u.coins += reward;
@@ -79,7 +75,7 @@ const api = {
     if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > MAX_BET) throw new Error('Неверная сумма');
     const to = user(id);
     to.coins = Math.max(0, to.coins + amount);
-    if (amount > 0) await tg('sendMessage', { chat_id: Number(id), text: `🎁 Вам начислено ${amount} фишек` }).catch(() => {});
+    if (amount > 0) await tg('sendMessage', { chat_id: Number(id), text: `🎁 Вам начислено ${amount} xanax` }).catch(() => {});
     return { ...profile(u), given: { name: to.name || id, coins: to.coins } };
   },
   take(u) {
@@ -98,6 +94,50 @@ const api = {
     settle(u, reward, bet);
     return { ...profile(u), me, bot, reward };
   },
+  slots(u, { bet }) {
+    stake(u, bet);
+    const weights = [30, 25, 20, 13, 8, 4], three = [8, 12, 18, 40, 100, 500], two = [0, .5, .5, 1, 2, 5];
+    const spin = () => { let r = crypto.randomInt(100), i = 0; while (r >= weights[i]) r -= weights[i++]; return i; };
+    const reels = [spin(), spin(), spin()], [a, b, c] = reels;
+    const mult = a === b && b === c ? three[a] : a === b || a === c ? two[a] : b === c ? two[b] : 0;
+    const reward = Math.floor(bet * mult);
+    settle(u, reward, bet);
+    return { ...profile(u), reels, reward };
+  },
+  roulette(u, { bet, pick }) {
+    const reds = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    const rules = { red: [n => reds.includes(n), 2], black: [n => n && !reds.includes(n), 2], even: [n => n && n % 2 === 0, 2],
+      odd: [n => n % 2 === 1, 2], third: [n => n >= 1 && n <= 12, 3], zero: [n => n === 0, 36] };
+    if (!Object.hasOwn(rules, pick)) throw new Error('Нет такой ставки');
+    stake(u, bet);
+    const number = crypto.randomInt(37), reward = rules[pick][0](number) ? bet * rules[pick][1] : 0;
+    settle(u, reward, bet);
+    return { ...profile(u), number, reward };
+  },
+  // ракета: точка взрыва и время хранятся на сервере, клиент их не знает
+  crashStart(u, { bet }) {
+    if (u.crash) settle(u, 0, u.crash.bet);
+    u.crash = null;
+    stake(u, bet);
+    const point = Math.min(100, Math.max(1, Math.floor(96 / (1 - crypto.randomInt(1e9) / 1e9)) / 100));
+    u.crash = { id: crypto.randomUUID(), bet, point, at: Date.now() };
+    return { ...profile(u), id: u.crash.id };
+  },
+  crashPoll(u, { id }) {
+    const c = u.crash;
+    if (!c || c.id !== id) throw new Error('Раунд завершён');
+    if (Math.exp(.16 * (Date.now() - c.at) / 1000) < c.point) return { crashed: false };
+    u.crash = null; settle(u, 0, c.bet);
+    return { ...profile(u), crashed: true, point: c.point };
+  },
+  crashOut(u, { id }) {
+    const c = u.crash;
+    if (!c || c.id !== id) throw new Error('Раунд завершён');
+    const m = Math.floor(Math.exp(.16 * (Date.now() - c.at) / 1000) * 100) / 100;
+    const crashed = m >= c.point, reward = crashed ? 0 : Math.floor(c.bet * m);
+    u.crash = null; settle(u, reward, c.bet);
+    return { ...profile(u), crashed, point: c.point, m, reward };
+  },
   start(u, { game, bet }) {
     if (!Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
     stake(u, bet);
@@ -114,17 +154,6 @@ const api = {
     const reward = (REWARDS[r.game].find(([min]) => score >= min) || [0, 0])[1] * r.bet / ENTRY | 0;
     settle(u, reward, r.bet);
     return { ...profile(u), reward };
-  },
-  select(u, { skin }) {
-    if (!u.skins.includes(skin)) throw new Error('Тема не куплена');
-    u.skin = skin; return profile(u);
-  },
-  async buy(u, { skin }, tgUser) {
-    if (!Object.hasOwn(SKINS, skin) || u.skins.includes(skin)) throw new Error('Недоступно');
-    const s = SKINS[skin];
-    return { link: await tg('createInvoiceLink', {
-      title: s.title, description: 'Оформление игр. На шансы и монеты не влияет.',
-      payload: `${tgUser.id}:${skin}`, currency: 'XTR', prices: [{ label: s.title, amount: s.price }] }) };
   },
 };
 
@@ -153,27 +182,10 @@ http.createServer(async (req, res) => {
 
 // ---------- бот (long polling) ----------
 async function onUpdate(up) {
-  if (up.pre_checkout_query) {
-    const q = up.pre_checkout_query, [id, skin] = q.invoice_payload.split(':');
-    const ok = Number(id) === q.from.id && Object.hasOwn(SKINS, skin) && q.total_amount === SKINS[skin].price
-      && !user(id).skins.includes(skin);
-    return tg('answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok, ...(!ok && { error_message: 'Покупка недоступна' }) });
-  }
   const m = up.message;
   if (!m) return;
-  if (m.successful_payment) {
-    const pay = m.successful_payment, [id, skin] = pay.invoice_payload.split(':');
-    const u = user(id);
-    if (!u.skins.includes(skin)) u.skins.push(skin);
-    u.skin = skin;
-    db.payments[pay.telegram_payment_charge_id] = { id, skin, stars: pay.total_amount, at: Date.now() };
-    save();
-    return tg('sendMessage', { chat_id: m.chat.id, text: 'Спасибо! Тема открыта.' });
-  }
-  if (m.text?.startsWith('/paysupport'))
-    return tg('sendMessage', { chat_id: m.chat.id, text: 'Опишите проблему с оплатой в ответном сообщении: ' + (process.env.SUPPORT || '@ваш_аккаунт') });
   if (m.text?.startsWith('/start'))
-    return tg('sendMessage', { chat_id: m.chat.id, text: '🎰 Играйте на фишки, ловите удачу и поднимайтесь на вершину топа!',
+    return tg('sendMessage', { chat_id: m.chat.id, text: '🎰 Играйте на ксанаксы (xanax), ловите удачу и поднимайтесь на вершину топа!',
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
 
