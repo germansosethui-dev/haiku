@@ -1,0 +1,140 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Игры</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#17212b;--card:#232e3c;--fg:#fff;--acc:#3390ec}
+body.neon{--bg:#0d0221;--card:#240b4f;--acc:#ff2a9d}
+body.gold{--bg:#1c1606;--card:#3a2e0d;--acc:#d4a017}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:16px system-ui;text-align:center;user-select:none}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px;margin:4px;font:inherit;cursor:pointer}
+#menu button{width:45%;height:72px}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:380px;margin:auto}
+#board button{margin:0;padding:0;aspect-ratio:1;background:var(--card);font-size:26px}
+#board button.sel{outline:3px solid var(--acc)}
+.bar{position:relative;height:28px;background:var(--card);border-radius:14px;margin:24px 0;overflow:hidden}
+.zone{position:absolute;left:42%;width:16%;height:100%;background:#2e9e5b}
+.dot{position:absolute;width:6px;height:100%;background:#fff}
+.big{font-size:52px;margin:16px}
+</style></head><body>
+<div id="top"></div><div id="game"></div>
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const $ = s => document.querySelector(s);
+let me, timer, round, bet = 10;
+
+async function call(name, data = {}) {
+  const r = await fetch('/api/' + name, { method: 'POST', body: JSON.stringify({ ...data, initData: tg.initData }) });
+  const j = await r.json();
+  if (!r.ok) { alert(j.error); throw new Error(j.error); }
+  if ('coins' in j) { me = j; header(); }
+  return j;
+}
+function header() {
+  document.body.className = me.skin;
+  $('#top').innerHTML = `<h3>🎰 ${me.coins} · побед ${me.wins} · поражений ${me.losses}</h3>`;
+}
+function screen(html) {
+  clearInterval(timer);
+  $('#game').innerHTML = html + '<div><button onclick="menu()">← Меню</button></div>';
+}
+function menu() {
+  clearInterval(timer);
+  $('#game').innerHTML = `<div id="menu">
+    <button onclick="match3()">🍒 Три в ряд</button><button onclick="throwGame('basketball')">🏀 Баскетбол</button>
+    <button onclick="throwGame('bowling')">🎳 Боулинг</button><button onclick="dice()">🎲 Кубики</button>
+    <button onclick="call('bonus')">🎁 +1000 фишек</button><button onclick="shop()">⭐ Темы</button></div>
+    <p>Ставка: ${[10,50,100,500].map(v => `<button onclick="bet=${v};menu()">${v === bet ? '✅ ' : ''}${v}</button>`).join('')}</p>`;
+}
+async function finish(score) {
+  const j = await call('finish', { round, score });
+  screen(`<div class="big">${j.reward > bet ? '🏆' : '🙂'}</div><p>Результат: ${score}. Ставка ${bet}, выплата ${j.reward}</p>`);
+}
+
+function dice() {
+  screen(`<p>Два кубика против бота: больше сумма — победа</p><div class="big" id="d">🎲 🎲</div><button id="go">Бросить</button>`);
+  $('#go').onclick = async () => {
+    $('#go').disabled = true;
+    const j = await call('dice', { bet }), f = a => a.map(n => '⚀⚁⚂⚃⚄⚅'[n - 1]).join(' ');
+    if (!$('#d')) return;
+    $('#d').innerHTML = `Вы ${f(j.me)}<br>Бот ${f(j.bot)}<br>${j.reward > bet ? 'Победа' : j.reward ? 'Ничья' : 'Проигрыш'}`;
+    $('#go').disabled = false;
+  };
+}
+
+// баскетбол и боулинг: остановите бегунок как можно ближе к центру
+async function throwGame(game) {
+  round = (await call('start', { game, bet })).round;
+  const ball = game === 'basketball';
+  screen(`<div class="big">${ball ? '🏀 🗑️' : '🎳'}</div><p id="info">${ball ? '5 бросков, ловите зелёную зону' : 'Один бросок: чем ближе к центру, тем больше кеглей'}</p>
+    <div class="bar"><div class="zone"></div><div class="dot" id="dot"></div></div><button id="go">Бросить</button>`);
+  let x = 0, dir = 1, shots = 0, hits = 0;
+  timer = setInterval(() => {
+    x += dir * (1.6 + shots * .3);
+    if (x >= 99 || x <= 0) { dir = -dir; x = Math.max(0, Math.min(99, x)); }
+    $('#dot').style.left = x + '%';
+  }, 16);
+  $('#go').onclick = () => {
+    const off = Math.abs(x - 50);
+    if (!ball) { $('#go').disabled = true; clearInterval(timer); return setTimeout(() => finish(Math.max(0, 10 - Math.floor(off / 4))), 600); }
+    shots++; if (off <= 8) hits++;
+    $('#info').textContent = `${off <= 8 ? 'Попал!' : 'Мимо'} ${hits} из ${shots}`;
+    if (shots === 5) { $('#go').disabled = true; clearInterval(timer); setTimeout(() => finish(hits), 3000); }
+  };
+}
+
+async function match3() {
+  round = (await call('start', { game: 'match3', bet })).round;
+  const N = 7, F = ['🍒','🍋','🍇','🍏','🫐'], rnd = () => F[Math.random() * F.length | 0];
+  let b = Array.from({ length: N * N }, rnd), sel = null, moves = 20, score = 0;
+  const found = () => {
+    const s = new Set();
+    for (let i = 0; i < N * N; i++) {
+      if (i % N < N - 2 && b[i] === b[i+1] && b[i] === b[i+2]) [i, i+1, i+2].forEach(k => s.add(k));
+      if (i < N * (N - 2) && b[i] === b[i+N] && b[i] === b[i+2*N]) [i, i+N, i+2*N].forEach(k => s.add(k));
+    }
+    return s;
+  };
+  const collapse = count => {
+    for (let m; (m = found()).size;) {
+      if (count) score += m.size * 10;
+      for (const i of [...m].sort((x, y) => x - y)) {   // сверху вниз
+        for (let k = i; k >= N; k -= N) b[k] = b[k - N];
+        b[i % N] = rnd();
+      }
+    }
+  };
+  collapse(false);
+  screen(`<p id="info"></p><div id="board"></div>`);
+  const draw = () => {
+    $('#info').textContent = `Очки: ${score} · ходы: ${moves} · цель: 600 / 1000 / 1500`;
+    $('#board').replaceChildren(...b.map((f, i) => {
+      const e = document.createElement('button');
+      e.textContent = f; if (i === sel) e.className = 'sel';
+      e.onclick = () => tap(i); return e;
+    }));
+  };
+  const tap = i => {
+    if (!moves) return;
+    const near = sel !== null && Math.abs(sel % N - i % N) + Math.abs((sel / N | 0) - (i / N | 0)) === 1;
+    if (!near) { sel = i; return draw(); }
+    const swap = () => [b[sel], b[i]] = [b[i], b[sel]];
+    swap();
+    if (found().size) { moves--; collapse(true); } else swap();
+    sel = null; draw();
+    if (!moves) setTimeout(() => finish(score), 800);
+  };
+  draw();
+}
+
+function shop() {
+  const items = [['classic', { title: 'Классическая' }], ...Object.entries(me.shop)];
+  screen(`<p>Темы меняют только внешний вид</p>` + items.map(([k, s]) =>
+    `<div><button onclick="pick('${k}')">${s.title} — ${me.skins.includes(k) ? (me.skin === k ? 'выбрана' : 'выбрать') : s.price + ' ⭐'}</button></div>`).join(''));
+}
+async function pick(skin) {
+  if (me.skins.includes(skin)) { await call('select', { skin }); return shop(); }
+  const { link } = await call('buy', { skin });
+  tg.openInvoice(link, status => { if (status === 'paid') setTimeout(() => call('me').then(shop), 2000); });
+}
+call('me').then(menu).catch(() => $('#game').textContent = 'Откройте игру через бота в Telegram');
+</script></body></html>

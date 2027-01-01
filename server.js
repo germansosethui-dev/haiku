@@ -1,0 +1,158 @@
+// Telegram Mini App с играми. Без зависимостей, нужен Node 18+.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+
+const TOKEN = process.env.BOT_TOKEN;
+const APP_URL = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL; // публичный https-адрес этого сервера
+const PORT = process.env.PORT || 3000;
+if (!TOKEN) { console.error('Задайте BOT_TOKEN'); process.exit(1); }
+
+// ---------- хранилище (для продакшена замените на базу данных) ----------
+const DB = path.join(__dirname, 'db.json');
+const db = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB)) : { users: {}, payments: {} };
+const save = () => fs.writeFileSync(DB, JSON.stringify(db));
+const user = id => db.users[id] ||= { coins: 100, bonusDay: '', skins: ['classic'], skin: 'classic', round: null, wins: 0, losses: 0 };
+
+// ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
+const ENTRY = 10, REFILL = 1000, BETS = [10, 50, 100, 500];
+const OWNER = process.env.OWNER_ID; // ваш Telegram ID: бот пускает только вас
+if (!OWNER) { console.error('Задайте OWNER_ID'); process.exit(1); }
+function stake(u, bet) {
+  if (!BETS.includes(bet)) throw new Error('Недопустимая ставка');
+  if (u.coins < bet) throw new Error('Не хватает фишек, пополните баланс');
+  u.coins -= bet;
+}
+const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
+  match3:     [[1500, 30], [1000, 20], [600, 10]],
+  basketball: [[5, 35], [4, 20], [3, 10], [2, 5]],
+  bowling:    [[10, 30], [9, 15], [7, 10]],
+};
+const MAX = { match3: 20000, basketball: 5, bowling: 10 };
+const MIN_MS = { match3: 5000, basketball: 3000, bowling: 500 };
+const SKINS = { neon: { title: 'Неоновая тема', price: 25 }, gold: { title: 'Золотая тема', price: 50 } };
+
+// ---------- Telegram ----------
+async function tg(method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(`${method}: ${j.description}`);
+  return j.result;
+}
+
+// проверка подписи initData: без неё любой мог бы выдать себя за другого игрока
+function auth(initData) {
+  const p = new URLSearchParams(initData || '');
+  const hash = p.get('hash'); p.delete('hash');
+  const check = [...p].map(([k, v]) => `${k}=${v}`).sort().join('\n');
+  const key = crypto.createHmac('sha256', 'WebAppData').update(TOKEN).digest();
+  const sign = crypto.createHmac('sha256', key).update(check).digest('hex');
+  if (sign !== hash || Date.now() / 1000 - Number(p.get('auth_date')) > 86400) return null;
+  return JSON.parse(p.get('user'));
+}
+
+const profile = u => ({ coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, shop: SKINS, entry: ENTRY });
+
+function settle(u, reward, bet) {
+  u.coins += reward;
+  reward > bet ? u.wins++ : reward < bet ? u.losses++ : 0;
+}
+
+const api = {
+  me: u => profile(u),
+  bonus(u) {
+    u.coins += REFILL; return profile(u);
+  },
+  dice(u, { bet }) {   // кости бросает сервер, шансы у игрока и бота одинаковые
+    stake(u, bet);
+    const roll = () => [crypto.randomInt(1, 7), crypto.randomInt(1, 7)];
+    const me = roll(), bot = roll(), d = me[0] + me[1] - bot[0] - bot[1];
+    const reward = d > 0 ? bet * 2 : d === 0 ? bet : 0;
+    settle(u, reward, bet);
+    return { ...profile(u), me, bot, reward };
+  },
+  start(u, { game, bet }) {
+    if (!Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
+    stake(u, bet);
+    u.round = { id: crypto.randomUUID(), game, bet, at: Date.now() };
+    return { ...profile(u), round: u.round.id };
+  },
+  finish(u, { round, score }) {
+    const r = u.round;
+    if (!r || r.id !== round) throw new Error('Раунд не найден');
+    if (!Number.isInteger(score) || score < 0 || score > MAX[r.game] || Date.now() - r.at < MIN_MS[r.game])
+      throw new Error('Некорректный результат');
+    u.round = null;   // раунд засчитывается один раз
+    const reward = (REWARDS[r.game].find(([min]) => score >= min) || [0, 0])[1] * r.bet / ENTRY;
+    settle(u, reward, r.bet);
+    return { ...profile(u), reward };
+  },
+  select(u, { skin }) {
+    if (!u.skins.includes(skin)) throw new Error('Тема не куплена');
+    u.skin = skin; return profile(u);
+  },
+  async buy(u, { skin }, tgUser) {
+    if (!Object.hasOwn(SKINS, skin) || u.skins.includes(skin)) throw new Error('Недоступно');
+    const s = SKINS[skin];
+    return { link: await tg('createInvoiceLink', {
+      title: s.title, description: 'Оформление игр. На шансы и монеты не влияет.',
+      payload: `${tgUser.id}:${skin}`, currency: 'XTR', prices: [{ label: s.title, amount: s.price }] }) };
+  },
+};
+
+http.createServer(async (req, res) => {
+  const send = (code, data, type = 'application/json') => {
+    res.writeHead(code, { 'Content-Type': type + '; charset=utf-8' });
+    res.end(type === 'application/json' ? JSON.stringify(data) : data);
+  };
+  if (req.method === 'GET' && req.url.split('?')[0] === '/')
+    return send(200, fs.readFileSync(path.join(__dirname, 'index.html')), 'text/html');
+  const name = req.url.slice(5);
+  if (req.method !== 'POST' || !req.url.startsWith('/api/') || !Object.hasOwn(api, name)) return send(404, { error: 'not found' });
+  try {
+    let raw = '';
+    for await (const c of req) { raw += c; if (raw.length > 10000) throw new Error('Слишком большой запрос'); }
+    const body = JSON.parse(raw || '{}');
+    const tgUser = auth(body.initData);
+    if (!tgUser) return send(401, { error: 'Откройте игру из Telegram' });
+    if (String(tgUser.id) !== OWNER) return send(403, { error: 'Это личный бот' });
+    const result = await api[name](user(tgUser.id), body, tgUser);
+    save(); send(200, result);
+  } catch (e) { send(400, { error: e.message }); }
+}).listen(PORT, () => console.log('Сервер на порту ' + PORT));
+
+// ---------- бот (long polling) ----------
+async function onUpdate(up) {
+  if (up.pre_checkout_query) {
+    const q = up.pre_checkout_query, [id, skin] = q.invoice_payload.split(':');
+    const ok = Number(id) === q.from.id && Object.hasOwn(SKINS, skin) && q.total_amount === SKINS[skin].price
+      && !user(id).skins.includes(skin);
+    return tg('answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok, ...(!ok && { error_message: 'Покупка недоступна' }) });
+  }
+  const m = up.message;
+  if (!m || String(m.from?.id) !== OWNER) return;
+  if (m.successful_payment) {
+    const pay = m.successful_payment, [id, skin] = pay.invoice_payload.split(':');
+    const u = user(id);
+    if (!u.skins.includes(skin)) u.skins.push(skin);
+    u.skin = skin;
+    db.payments[pay.telegram_payment_charge_id] = { id, skin, stars: pay.total_amount, at: Date.now() };
+    save();
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'Спасибо! Тема открыта.' });
+  }
+  if (m.text?.startsWith('/paysupport'))
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'Опишите проблему с оплатой в ответном сообщении: ' + (process.env.SUPPORT || '@ваш_аккаунт') });
+  if (m.text?.startsWith('/start'))
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'Играйте на бесплатные монеты!',
+      reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
+}
+
+(async function poll(offset = 0) {
+  if (process.env.NO_POLL) return;
+  try {
+    for (const up of await tg('getUpdates', { offset, timeout: 30 })) {
+      offset = up.update_id + 1;
+      await onUpdate(up).catch(e => console.error(e.message));
+    }
+  } catch (e) { console.error(e.message); await new Promise(r => setTimeout(r, 3000)); }
+  setImmediate(poll, offset);
+})();
