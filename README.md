@@ -2,7 +2,9 @@
 
 Игры: банк, ракета, рулетка (общие онлайн-раунды), слоты, баскетбол, боулинг, кубики.
 Валюта (xanax) игровая: её нельзя купить или вывести.
-Данные сохраняются в SQLite (`games.db`, Node 22+).
+Данные сохраняются в SQLite (`games.db`, Node 22+) или, если заданы `TURSO_URL` и `TURSO_TOKEN`, в облачной базе Turso.
+
+На Render: задайте BOT_TOKEN, OWNER_ID, TURSO_URL, TURSO_TOKEN.
 
 ## Запуск на Android (Termux из F-Droid)
 

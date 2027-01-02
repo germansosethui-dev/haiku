@@ -6,24 +6,70 @@ const APP_URL = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL; // пу�
 const PORT = process.env.PORT || 3000;
 if (!TOKEN) { console.error('Задайте BOT_TOKEN'); process.exit(1); }
 
-// ---------- база данных: SQLite (встроен в Node 22+), на старом Node обычный файл ----------
+// ---------- база данных ----------
+// Если заданы TURSO_URL и TURSO_TOKEN, данные хранятся в облачной SQLite (Turso) и переживают перезапуски сервера.
+// Иначе локально: games.db (Node 22+) или db.json.
 const DIR = process.env.DATA_DIR || __dirname;
 const JSON_FILE = path.join(DIR, 'db.json');
 const db = { users: {} };
+const TURSO = (process.env.TURSO_URL || '').trim().replace(/^libsql:/, 'https:').replace(/\/+$/, '');
+const TABLE = 'CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT NOT NULL)';
+const UPSERT = 'INSERT INTO users (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data';
 let sql = null;
-try {
-  const { DatabaseSync } = require('node:sqlite');
-  sql = new DatabaseSync(path.join(DIR, 'games.db'));
-  sql.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT NOT NULL)');
-} catch (e) { console.warn('SQLite недоступен, сохраняю в db.json:', e.message); }
-if (sql) for (const row of sql.prepare('SELECT id, data FROM users').all()) db.users[row.id] = JSON.parse(row.data);
-const imported = !Object.keys(db.users).length && fs.existsSync(JSON_FILE);
-if (imported) db.users = JSON.parse(fs.readFileSync(JSON_FILE)).users || {};
-const put = sql?.prepare('INSERT INTO users (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data');
+
+async function turso(statements) {
+  const requests = statements.map(([q, args = []]) => ({ type: 'execute', stmt: { sql: q, args: args.map(value => ({ type: 'text', value })) } }));
+  const r = await fetch(`${TURSO}/v2/pipeline`, { method: 'POST', signal: AbortSignal.timeout(15000),
+    headers: { Authorization: `Bearer ${(process.env.TURSO_TOKEN || '').trim()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requests: [...requests, { type: 'close' }] }) });
+  if (!r.ok) throw new Error(`Turso ответил ${r.status}`);
+  const { results } = await r.json();
+  const bad = results.find(x => x.type === 'error');
+  if (bad) throw new Error(`Turso: ${bad.error.message}`);
+  return results.map(x => x.response?.result);
+}
+
+// изменённые игроки копятся и отправляются пачкой; при сбое связи отправка повторяется
+const dirty = new Set();
+let sending = null;
+function flush() {
+  return sending ||= (async () => {
+    while (dirty.size) {
+      const batch = [...dirty].slice(0, 100);
+      batch.forEach(u => dirty.delete(u));
+      try { await turso(batch.map(u => [UPSERT, [u.id, JSON.stringify(u)]])); }
+      catch (e) { batch.forEach(u => dirty.add(u)); console.error('Не удалось сохранить:', e.message); break; }
+    }
+  })().finally(() => { sending = null; });
+}
+
 function save(...list) {
-  if (sql) { for (const u of list) put.run(u.id, JSON.stringify(u)); return; }
+  if (TURSO) { list.forEach(u => dirty.add(u)); flush(); return; }
+  if (sql) { for (const u of list) sql.prepare(UPSERT).run(u.id, JSON.stringify(u)); return; }
   fs.writeFileSync(JSON_FILE + '.tmp', JSON.stringify(db)); fs.renameSync(JSON_FILE + '.tmp', JSON_FILE); // запись не портится при выключении
 }
+
+async function load() {
+  if (TURSO) {
+    const [, found] = await turso([[TABLE], ['SELECT id, data FROM users']]);
+    for (const row of found.rows) db.users[row[0].value] = JSON.parse(row[1].value);
+    setInterval(() => dirty.size && flush(), 3000).unref();
+    for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { setTimeout(() => process.exit(0), 8000).unref(); flush().then(() => process.exit(0)); });
+    console.log(`База Turso, игроков: ${found.rows.length}`);
+    return;
+  }
+  try {
+    const { DatabaseSync } = require('node:sqlite');
+    sql = new DatabaseSync(path.join(DIR, 'games.db'));
+    sql.exec('PRAGMA journal_mode=WAL; ' + TABLE);
+  } catch (e) { console.warn('SQLite недоступен, сохраняю в db.json:', e.message); }
+  if (sql) for (const row of sql.prepare('SELECT id, data FROM users').all()) db.users[row.id] = JSON.parse(row.data);
+  if (!Object.keys(db.users).length && fs.existsSync(JSON_FILE)) {
+    db.users = JSON.parse(fs.readFileSync(JSON_FILE)).users || {};
+    if (sql) for (const [id, u] of Object.entries(db.users)) save(Object.assign(u, { id }));
+  }
+}
+
 const user = id => db.users[id] ||= { id: String(id), coins: START, bonusAt: 0, round: null, wins: 0, losses: 0 };
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
@@ -275,9 +321,11 @@ function view(name, u) {
     winner: name === 'jackpot' && r.phase === 'spin' ? r.winner : undefined,
     bets: r.bets.map(({ id, ...b }) => ({ ...b, ...card(db.users[id]), who: r.bets.findIndex(x => x.id === id), me: id === u.id })) };
 }
-// ставки, прерванные выключением сервера, возвращаются
-for (const [id, u] of Object.entries(db.users)) { u.id = id; if (u.escrow) { u.coins += u.escrow; u.escrow = 0; save(u); } }
-if (imported && sql) save(...Object.values(db.users));
+// загрузка базы; ставки, прерванные выключением сервера, возвращаются.
+// Если база недоступна, сервер не стартует, чтобы не затереть балансы пустыми.
+const ready = load().then(() => {
+  for (const [id, u] of Object.entries(db.users)) { u.id = id; if (u.escrow) { u.coins += u.escrow; u.escrow = 0; save(u); } }
+}).catch(e => { console.error('База недоступна:', e.message); process.exit(1); });
 setInterval(advance, 200).unref();
 
 http.createServer(async (req, res) => {
@@ -295,6 +343,7 @@ http.createServer(async (req, res) => {
     const body = JSON.parse(raw || '{}');
     const tgUser = auth(body.initData);
     if (!tgUser) return send(401, { error: 'Откройте игру из Telegram' });
+    await ready;
     const u = user(tgUser.id);
     u.admin = ADMINS.has(String(tgUser.id));
     const first = String(tgUser.first_name || 'Игрок').slice(0, 24);
@@ -327,6 +376,7 @@ if (APP_URL && !process.env.NO_POLL) tg('setChatMenuButton', { menu_button: { ty
 
 (async function poll(offset = 0) {
   if (process.env.NO_POLL) return;
+  await ready;
   try {
     for (const up of await tg('getUpdates', { offset, timeout: 30 })) {
       offset = up.update_id + 1;
@@ -335,3 +385,7 @@ if (APP_URL && !process.env.NO_POLL) tg('setChatMenuButton', { menu_button: { ty
   } catch (e) { console.error(e.message); await new Promise(r => setTimeout(r, 3000)); }
   setImmediate(poll, offset);
 })();
+
+// бесплатный Render усыпляет сервис без входящих запросов: раз в 10 минут обращаемся к своему публичному адресу
+if (process.env.RENDER_EXTERNAL_URL)
+  setInterval(() => fetch(process.env.RENDER_EXTERNAL_URL).catch(e => console.error('Пинг:', e.message)), 600000).unref();

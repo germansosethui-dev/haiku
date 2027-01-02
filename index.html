@@ -979,5 +979,5 @@ function slots() {
 
 ready = true;
 paint();
-call('me').then(menu).catch(() => $('#game').textContent = 'Откройте игру через бота в Telegram');
+call('me').then(menu).catch(e => $('#game').textContent = tg.initData ? `Не удалось войти: ${e.message}. Отправьте боту /start и откройте заново.` : 'Откройте игру через бота в Telegram');
 </script></body></html>
