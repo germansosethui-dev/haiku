@@ -87,7 +87,6 @@ try { tg.disableVerticalSwipes?.(); } catch {}
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
 let me, bet = 10, round, view = 0, got = 0, playing = null, sent = false;
 const buzz = t => tg.HapticFeedback?.notificationOccurred(t), tick = () => tg.HapticFeedback?.impactOccurred('light');
-// короткие синтезированные звуки
 let ac, mute = false;
 try { mute = localStorage.getItem('mute') === '1'; } catch {}
 function beep(f, ms = 70, type = 'sine', vol = .08, delay = 0) {
@@ -101,6 +100,7 @@ function beep(f, ms = 70, type = 'sine', vol = .08, delay = 0) {
 }
 const jingle = () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 180, 'triangle', .1, i * .09));
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fmt = n => { const v = Number(n) || 0; return v % 1 ? v.toFixed(2).replace(/\.?0+$/, '') : String(v); };
 function toast(t) { $('#toast').textContent = t; $('#toast').className = 'show'; setTimeout(() => $('#toast').className = '', 2200); }
 async function call(name, data = {}) {
   const r = await fetch('/api/' + name, { method: 'POST', body: JSON.stringify({ ...data, initData: tg.initData }) });
@@ -110,7 +110,6 @@ async function call(name, data = {}) {
   return j;
 }
 
-// ---------- темы: название, верх фона, низ фона, акцент ----------
 const THEMES = {
   mono: ['Чёрно-белая', '#141416', '#000000', '#ffffff'], paper: ['Светлая', '#f7f7f5', '#dedee3', '#111114'],
   ocean: ['Океан', '#0d3a5c', '#050b1c', '#4fd1ff'], sunset: ['Закат', '#6b2447', '#160a26', '#ff8a5c'],
@@ -131,13 +130,11 @@ function paint() {
   s.setProperty('--bg1', a); s.setProperty('--bg2', b); s.setProperty('--a', c); document.documentElement.style.setProperty('--bg1', a); document.documentElement.style.setProperty('--bg2', b);
   s.setProperty('--af', light ? '#fff' : '#000'); s.setProperty('--fg', light ? '#121214' : '#fff');
   document.documentElement.style.background = b;
-  // спокойный неподвижный градиент: не тормозит
   $('#bg').style.background = `radial-gradient(90% 55% at 15% 0%,${c}2e,transparent 70%),radial-gradient(80% 50% at 100% 35%,${c}17,transparent 70%),linear-gradient(180deg,${a},${b} 80%)`;
   document.body.classList.toggle('light', light);
   if (ready) fx.set(theme, c);
   try { tg.setHeaderColor(a); tg.setBackgroundColor(b); } catch {}
 }
-// ---------- значки: векторные 2D-картинки (каждая — отдельный <img>, чтобы градиенты не пересекались) ----------
 const art = body => `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${body}</svg>`)}">`;
 const lg = (id, a, b, x = 0, y = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const rg = (id, a, b, cx = .35, cy = .3) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
@@ -164,12 +161,6 @@ const ICONS = {
   buy: art(`<defs>${gold}</defs><path d="M60 8l15 32 35 4-26 24 7 35-31-18-31 18 7-35-26-24 35-4z" fill="url(#au)" stroke="#a96a00" stroke-width="3" stroke-linejoin="round"/>${shine(100, 20, 8)}`),
   out: art(`<rect x="26" y="52" width="68" height="52" rx="12" fill="#a1a1aa"/><path d="M40 52V38c0-26 40-26 40 0v14" stroke="#d4d4d8" stroke-width="10" fill="none"/><circle cx="60" cy="76" r="8" fill="#27272a"/>`),
   swap: art(`<path d="M22 44h66M72 26l20 18-20 18M98 78H32M48 60L28 78l20 18" stroke="#99f6e4" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
-  cherry: art(`<defs>${rg('c', '#ff7a8a', '#a40022')}</defs><path d="M38 74C42 42 62 22 86 12M80 76C78 48 76 28 86 12" stroke="#2f9e44" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M86 12c14-6 26 2 28 12-12 8-24 4-28-12z" fill="#37b24d"/><circle cx="36" cy="84" r="25" fill="url(#c)"/><circle cx="82" cy="86" r="25" fill="url(#c)"/><circle cx="28" cy="75" r="6" fill="#fff7"/><circle cx="74" cy="77" r="6" fill="#fff7"/>`),
-  lemon: art(`<defs>${rg('l', '#fff9a0', '#e5a800')}</defs><path d="M12 72C8 44 44 16 78 24c10-8 26-4 26 8-2 4 0 8 4 14 8 30-28 60-62 52-10 8-30 4-30-10 2-6 0-10-4-16z" fill="url(#l)"/><ellipse cx="42" cy="46" rx="16" ry="8" fill="#fff8" transform="rotate(-35 42 46)"/>`),
-  bell: art(`<defs>${gold}</defs><circle cx="60" cy="16" r="9" fill="#c98e14"/><path d="M60 18c30 0 32 34 34 52 2 14 10 16 14 22H12c4-6 12-8 14-22 2-18 4-52 34-52z" fill="url(#au)"/><rect x="10" y="88" width="100" height="12" rx="6" fill="url(#au)" stroke="#a96a00"/><circle cx="60" cy="106" r="11" fill="#c98e14"/><path d="M42 38c-7 10-7 28-9 40" stroke="#fff9" stroke-width="7" fill="none" stroke-linecap="round"/>`),
-  clover: art(`<defs>${lg('g', '#7dff8a', '#0f7d2c', 1, 1)}</defs><path d="M62 62c4 22 12 36 26 48" stroke="#0f7d2c" stroke-width="8" fill="none" stroke-linecap="round"/>${[0, 90, 180, 270].map(a => `<path transform="rotate(${a} 60 56)" d="M60 56C30 44 30 12 48 10c8 0 12 6 12 12 0-6 4-12 12-12 18 2 18 34-12 46z" fill="url(#g)"/>`).join('')}`),
-  gem: art(`<defs>${lg('g', '#bff3ff', '#0a6ad6', 1, 1)}</defs><path d="M30 18h60l24 30-54 60L6 48z" fill="url(#g)"/><path d="M6 48h108M30 18l12 30 18-30 18 30 12-30M42 48l18 60 18-60" stroke="#ffffffaa" stroke-width="2.5" fill="none"/>${shine(96, 22, 10)}`),
-  seven: art(`<defs>${lg('s', '#ff7a6b', '#c40024')}${gold}</defs><path d="M22 14h80v18C78 58 70 82 68 110H38c4-32 18-54 34-72H46v12H22z" fill="url(#s)" stroke="url(#au)" stroke-width="6" stroke-linejoin="round"/>`),
 };
 const GAMES = {
   jackpot: ['Банк', () => jackpot(), 'Все ставят, один забирает всё. Шанс равен вашей доле'],
@@ -182,7 +173,6 @@ const GAMES = {
 };
 const ONLINE = ['jackpot', 'crash', 'roulette'];
 
-// ---------- окна и экраны ----------
 function modal(html) { $('#modal').innerHTML = `<div class="sheet">${html}</div>`; $('#modal').className = 'show'; }
 const close = () => $('#modal').className = '';
 const button = (text, main, fn) => { const id = 'b' + Math.random().toString(36).slice(2); setTimeout(() => $('#' + id)?.addEventListener('click', fn)); return `<button id="${id}" class="wide ${main ? 'main' : ''}">${text}</button>`; };
@@ -197,7 +187,7 @@ function back() {
     button('Продолжить', true, close) + button('Начать заново', false, () => { playing = null; GAMES[g][1](); }) + button('В меню', false, menu));
 }
 tg.BackButton?.onClick(back);
-const paused = () => $('#modal').className === 'show';   // у профиля класс 'show info'
+const paused = () => $('#modal').className === 'show';
 function confetti() {
   for (let i = 0; i < 36; i++) {
     const c = document.createElement('i'); c.className = 'bit';
@@ -210,7 +200,7 @@ const tile = (id, name, i) => `<button class="tile ${id === 'jackpot' ? 'hero' :
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
   const extra = [['buy', 'Пополнить'], ['swap', 'Обмен'], ['out', 'Вывод'], ['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать xanax']] : [])], sound = mute ? 'Включить звук' : 'Выключить звук';
-  $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet" data-pid="${me.pid}">${ava(me)}<small>${esc(me.name)} · уровень ${me.lvl}</small><b id="bal">${me.coins}</b><span>xanax</span><p>Побед ${me.wins} · Поражений ${me.losses} · нажмите, чтобы открыть профиль</p></div>
+  $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet" data-pid="${me.pid}">${ava(me)}<small>${esc(me.name)} · уровень ${me.lvl}</small><b id="bal">${me.coins}</b><span>xanax</span><p>⭐ ${fmt(me.stars ?? 0)} звёзд · Побед ${me.wins} · Поражений ${me.losses} · нажмите, чтобы открыть профиль</p></div>
     <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, n, i + 7)).join('')}</div><button class="wide" id="snd">${sound}</button>`;
   $('#snd').onclick = () => { mute = !mute; try { localStorage.setItem('mute', mute ? '1' : '0'); } catch {} beep(660); menu(); };
   const act = { buy: shop, swap: exchange, out: withdraw, bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
@@ -237,14 +227,48 @@ function intro(id) {
   document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { $('#amount').value = Math.max(1, +b.dataset.v); tick(); });
 }
 function withdraw() {
-  screen(`<h2>Вывод</h2><p class="sub">Вывода нет. Xanax нельзя вывести или обменять на звёзды и деньги: это только игровая валюта.</p>`);
+  screen(`<h2>Вывод звёзд</h2><p class="sub">Минимум 10 звёзд. Звёзды спишутся сразу, заявку обработает админ.</p>
+    <div class="stats"><div class="stat"><small>Баланс звёзд</small><b>${fmt(me.stars ?? 0)}</b></div></div>
+    <input id="wstars" inputmode="numeric" pattern="[0-9]*" placeholder="Сколько звёзд вывести (мин. 10)" value="10">
+    <div class="row">${[10, 50, 100].map(n => `<button data-v="${n}">${n}</button>`).join('')}</div>
+    <button class="main wide" id="wgo">Вывести</button>
+    <button class="wide" id="wback">Назад</button>`);
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { $('#wstars').value = b.dataset.v; tick(); });
+  $('#wback').onclick = menu;
+  $('#wgo').onclick = async () => {
+    const v = Number($('#wstars').value);
+    if (!Number.isSafeInteger(v) || v < 10) return toast('Минимум 10 звёзд');
+    if (v > (me.stars ?? 0)) return toast(`У вас только ${fmt(me.stars ?? 0)} ⭐`);
+    const b = $('#wgo'); b.disabled = true;
+    try { await call('withdraw', { stars: v }); buzz('success'); toast(`Заявка на ${v} ⭐ принята`); menu(); }
+    catch { b.disabled = false; }
+  };
 }
 function exchange() {
-  screen(`<h2>Обмен</h2><p class="sub">Обмена нет. Xanax не меняется на монетки, звёзды или деньги.</p>`);
+  const RATE = 200;
+  screen(`<h2>Обмен</h2><p class="sub">100 xanax = 0.5 звезды (200 xanax = 1 ⭐).</p>
+    <div class="stats"><div class="stat"><small>Xanax</small><b>${me.coins}</b></div><div class="stat"><small>Звёзды</small><b>${fmt(me.stars ?? 0)}</b></div></div>
+    <input id="excoins" inputmode="numeric" pattern="[0-9]*" placeholder="Сколько xanax обменять" value="${Math.min(me.coins, 100)}">
+    <div class="row">${[100, 500, 1000].map(n => `<button data-v="${n}">${n}</button>`).join('')}<button data-v="${me.coins}">Всё</button></div>
+    <p class="sub" id="epreview"></p>
+    <button class="main wide" id="exgo">Обменять</button>
+    <button class="wide" id="exback">Назад</button>`);
+  const input = $('#excoins'), prev = $('#epreview');
+  const upd = () => { const c = Number(input.value) || 0; prev.textContent = c > 0 ? `Получите ${fmt(c / RATE)} ⭐` : ''; };
+  input.oninput = upd; upd();
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { input.value = Math.max(0, Math.min(me.coins, +b.dataset.v)); tick(); upd(); });
+  $('#exback').onclick = menu;
+  $('#exgo').onclick = async () => {
+    const c = Number(input.value);
+    if (!Number.isSafeInteger(c) || c < 100) return toast('Минимум 100 xanax (0.5 ⭐)');
+    if (c > me.coins) return toast(`У вас только ${me.coins} xanax`);
+    const b = $('#exgo'); b.disabled = true;
+    try { await call('exchange', { coins: c }); buzz('success'); toast(`+${fmt(c / RATE)} ⭐`); menu(); }
+    catch { b.disabled = false; }
+  };
 }
-// покупка xanax за Telegram Stars: 1 звезда = 100 xanax
 function shop() {
-  screen(`<h2>Купить xanax</h2><p class="sub">1 звезда = 100 xanax. Обратно на звёзды xanax не обменивается.</p>
+  screen(`<h2>Купить xanax</h2><p class="sub">1 звезда = 100 xanax. Обратно: 100 xanax = 0.5 звезды во вкладке «Обмен».</p>
     ${[1, 10, 50, 100].map(n => `<button class="wide" data-stars="${n}">${n * 100} xanax · ${n} ⭐</button>`).join('')}
     <input id="stars" inputmode="numeric" pattern="[0-9]*" placeholder="Своё количество звёзд"><button class="main wide" id="pay">Купить</button>`);
   const pay = async stars => {
@@ -262,7 +286,6 @@ function shop() {
   document.querySelectorAll('[data-stars]').forEach(b => b.onclick = () => pay(+b.dataset.stars));
   $('#pay').onclick = () => pay(Number($('#stars').value));
 }
-// админ: выдать xanax любому игроку
 async function admin() {
   const j = await call('players');
   screen(`<h2>Выдать xanax</h2><p class="sub">Выберите игрока или введите его Telegram ID</p>
@@ -309,7 +332,6 @@ async function finish(game, score, v) {
   const j = await call('finish', { round, score });
   if (v === view) result(j.reward, game);
 }
-// жесты: свайп в четыре стороны или касание
 function gestures(el, swipe, tap) {
   let s = null;
   el.onpointerdown = e => { s = [e.clientX, e.clientY]; };
@@ -321,7 +343,6 @@ function gestures(el, swipe, tap) {
   };
 }
 
-// ====================== 3D на WebGL ======================
 const M = {
   mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; },
   id: () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
@@ -351,11 +372,11 @@ function engine() {
     float hash(float x){return fract(sin(x*91.7)*437.5);}
     void main(){
       vec3 c=C;float gloss=.35;
-      if(mode==1){ // мяч: швы и пупырышки
+      if(mode==1){
         float d=min(min(abs(L.x),abs(L.y)),abs(abs(L.x)-.62-.0*L.y));
         c*=.93+.07*sin(L.x*70.)*sin(L.y*70.)*sin(L.z*70.);
         if(d<.028) c=vec3(.12,.05,.02); gloss=.18;}
-      if(mode==2){ // паркет
+      if(mode==2){
         float i=floor(W.x*7.);c*=.8+.28*hash(i);c*=.94+.06*sin(W.z*9.+hash(i)*30.+sin(W.x*60.));
         if(fract(W.x*7.)<.035) c*=.6; gloss=.9;}
       if(mode==3){ if((L.y>.40&&L.y<.425)||(L.y>.45&&L.y<.475)) c=vec3(.85,.08,.14); gloss=.8;}
@@ -374,7 +395,6 @@ function engine() {
   const ap = gl.getAttribLocation(pr, 'p'), an = gl.getAttribLocation(pr, 'n');
   gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(an);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  // поверхность по функции (u,v) -> [точка, нормаль]
   const mesh = (nu, nv, f) => {
     const data = [], idx = [];
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) data.push(...f(i / nu, j / nv));
@@ -396,7 +416,6 @@ function engine() {
   const wall = mesh(1, 1, (u, v) => [u * 2 - 1, v * 2 - 1, 0, 0, 0, -1]);
   const cyl = mesh(16, 1, (u, v) => { const a = u * TAU; return [Math.cos(a), v, Math.sin(a), Math.cos(a), 0, Math.sin(a)]; });
   const torus = r => mesh(48, 10, (u, v) => { const a = u * TAU, b = v * TAU, k = 1 + r * Math.cos(b); return [Math.cos(a) * k, r * Math.sin(b), Math.sin(a) * k, Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; });
-  // кубик со скруглёнными гранями
   const pw = (x, e) => Math.sign(x) * Math.abs(x) ** e;
   const box = mesh(32, 24, (u, v) => {
     const a = u * TAU, b = v * Math.PI - Math.PI / 2, at = e => [pw(Math.cos(b), e) * pw(Math.cos(a), e), pw(Math.sin(b), e), pw(Math.cos(b), e) * pw(Math.sin(a), e)];
@@ -422,7 +441,6 @@ function engine() {
       gl.depthMask(true);
     },
     shadow(x, z, r, a = .6) { this.draw(plane, M.all(M.t(x, .004, z), M.s(r, 1, r)), '#000000', 5, a); },
-    // стержень между двумя точками
     rod(a, b, r, color, alpha = 1) {
       const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), ax = [d[2], 0, -d[0]], al = Math.hypot(...ax);
       const turn = al < 1e-6 ? (d[1] < 0 ? M.rot(1, 0, 0, Math.PI) : M.id()) : M.rot(ax[0] / al, 0, ax[2] / al, Math.acos(d[1] / l));
@@ -437,7 +455,6 @@ function loop(v, frame) {
   const step = t => { if (v !== view) return; const dt = Math.min(.033, (t - last) / 1000); last = t; if (!document.hidden && !paused()) frame(dt, t / 1000); requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-// свайп-бросок: направление задаёт прицел, длина задаёт силу
 function thrower(canvas, drag, go) {
   let s = null;
   const read = e => { const r = canvas.getBoundingClientRect(); return { aim: (e.clientX - s[0]) / (r.width * .3), power: (s[1] - e.clientY) / (r.height * .42) }; };
@@ -451,7 +468,6 @@ function stage(title, a, b) {
   const e = engine(); $('#slot').append(e.canvas); return e;
 }
 
-// ---------- баскетбол ----------
 const RIM = [0, 2.2, 2.3], R = .4, BR = .24;
 async function basketball() {
   if (!engine()) return toast('Это устройство не поддерживает 3D');
@@ -466,7 +482,6 @@ async function basketball() {
     const hx = hoopX(clock + 1.05), dx = t.aim * 1.9 - hx, off = Math.abs(dx);
     const hit = off <= .22 && Math.abs(t.power - .75) <= .13;
     const end = hit ? [hx + dx * .2, RIM[1] + .12, RIM[2]] : [t.aim * 1.9, RIM[1] + .1 + (t.power - .75) * 1.4, RIM[2] + (t.power - .75) * 2.2];
-    // касание кольца или щита, если бросок был рядом
     const clank = !hit && off < .8 && Math.abs(t.power - .75) < .36;
     if (clank) { end[0] = hx + Math.sign(dx || Math.random() - .5) * Math.min(R, off); end[1] = RIM[1] + .14; end[2] = RIM[2] + Math.sign(t.power - .75) * R; }
     fly = { t: 0, hit, clank, end, miss: t, off, hx };
@@ -509,7 +524,6 @@ async function basketball() {
     const accent = THEMES[theme][3];
     g.draw(g.plane, M.all(M.t(0, 0, 2), M.s(4.5, 1, 6)), '#9a5a2c', 2, 1);
     for (const [r, cz] of [[1.5, 1.9], [.55, 1.9]]) g.draw(g.ring, M.all(M.t(0, .006, cz), M.s(r, .3, r)), '#ffffff', 4);
-    // стойка, щит, кольцо и сетка
     g.rod([X, 0, z + 1.1], [X, 2.5, z + 1.1], .09, '#3d424d'); g.rod([X, 2.45, z + 1.1], [X, 2.55, z + R + .1], .06, '#3d424d');
     const bz = z + R + .09;
     for (const [a, b] of [[[-1, 1.95], [1, 1.95]], [[1, 1.95], [1, 3.15]], [[1, 3.15], [-1, 3.15]], [[-1, 3.15], [-1, 1.95]]]) g.rod([a[0] + X, a[1], bz], [b[0] + X, b[1], bz], .028, '#ffffff');
@@ -527,8 +541,7 @@ async function basketball() {
   });
 }
 
-// ---------- боулинг: простая физика шара и кеглей ----------
-const PIN_H = 1.45;   // масштаб кегли
+const PIN_H = 1.45;
 function bowlState(aim, power) {
   const pins = [];
   for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) pins.push({ x: (i - row / 2) * .46, z: 3.4 + row * .42, y: 0, vx: 0, vy: 0, vz: 0, fall: 0, dir: 0, w: 0, yaw: 0, spin: 0, hit: false });
@@ -612,7 +625,6 @@ async function bowling() {
   });
 }
 
-// ---------- кубики ----------
 const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const FACES = ['', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
 const VALUES = [1, 6, 3, 4, 2, 5];
@@ -644,7 +656,6 @@ function dice() {
   };
 }
 
-// ---------- плавная 2D-графика: холст с учётом плотности пикселей ----------
 function board(h) {
   const w = Math.min(400, innerWidth - 32), d = Math.min(3, devicePixelRatio || 1), c = document.createElement('canvas');
   c.width = w * d; c.height = h * d; c.style.cssText = `width:${w}px;height:${h}px`;
@@ -652,7 +663,6 @@ function board(h) {
   $('#slot').append(c);
   return { x, w, h, d };
 }
-// общий каркас онлайн-комнаты: раз в 0,7 с забирает состояние с сервера
 function room(name, html, draw, update) {
   playing = null;
   screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'], ['Онлайн', 1, 'on'])}${html}`);
@@ -666,10 +676,7 @@ function room(name, html, draw, update) {
   });
   return act;
 }
-const people = (bets, right) => bets.length ? bets.map(b => `<div class="${b.me ? 'me' : ''}"><span>${esc(b.name)}</span>${right(b)}</div>`).join('') : '<p class="sub">Пока никто не поставил</p>';
 const put = (id, html) => { const e = $('#' + id); if (e && e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } };
-// «кто куда поставил»: список спрятан под кнопкой, выбор запоминается
-// аватарка из Telegram, а если фото скрыто — цветной кружок с буквой
 const ava = p => `<span class="ava" style="background:hsl(${parseInt((p.pid || '0').slice(0, 4), 16) % 360},60%,45%)">${esc([...(p.name || '?')][0].toUpperCase())}${p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 const who = (p, extra = '') => `${ava(p)}<span>${esc(p.name)} <em class="lv">${p.lvl}</em>${extra}</span>`;
 const row = (p, inner) => `<div class="${p.me ? 'me' : ''}" data-pid="${p.pid}">${inner}</div>`;
@@ -683,7 +690,7 @@ async function openProfile(pid) {
     ${p.me ? '' : `<input id="gsum" inputmode="numeric" pattern="[0-9]*" placeholder="Сколько подарить"><button class="main wide" id="gift">Подарить xanax</button>`}
     ${p.username ? '<button class="wide" id="tgp">Открыть в Telegram</button>' : p.me ? '' : '<p class="sub">Имя пользователя в Telegram скрыто</p>'}
     <button class="wide" id="shut">Закрыть</button>`);
-  $('#modal').classList.add('info');   // профиль не ставит игру на паузу
+  $('#modal').classList.add('info');
   $('#shut').onclick = close;
   if (p.username) $('#tgp').onclick = () => tg.openTelegramLink(`https://t.me/${p.username}`);
   if (p.me) return;
@@ -717,7 +724,6 @@ const left = (s, t) => Math.max(0, Math.ceil((s.length - t) / 1000));
 const lose = () => { beep(110, 350, 'sawtooth', .08); buzz('error'); };
 const won = () => { jingle(); confetti(); buzz('success'); };
 
-// ---------- ракета ----------
 function crash() {
   let b, act, button = '', lastTone = 0, boomAt = 0, sparks = [];
   const stars = Array.from({ length: 90 }, () => [Math.random(), Math.random(), Math.random()]);
@@ -728,7 +734,6 @@ function crash() {
     x.fillStyle = '#fff';
     for (const p of stars) { p[1] += speed * dt * (.4 + p[2]); p[0] -= speed * dt * .4 * (.4 + p[2]); if (p[1] > 1) p[1] = 0; if (p[0] < 0) p[0] = 1; x.globalAlpha = .25 + p[2] * .6; x.beginPath(); x.arc(p[0] * w, p[1] * h, .4 + p[2] * 1.3, 0, 7); x.fill(); }
     x.globalAlpha = 1;
-    // кривая полёта: точка на конце, где сидит ракета
     const k = phase === 'bet' || !s ? 0 : 1 - Math.exp(-(m - 1) * 1.2), x0 = 26, y0 = h - 30, x1 = x0 + k * (w - 100), y1 = y0 - k * k * (h - 150) - k * 26;
     if (k) {
       const fill = x.createLinearGradient(0, y1, 0, y0); fill.addColorStop(0, '#ff4fa366'); fill.addColorStop(1, '#ff4fa300');
@@ -779,7 +784,6 @@ function crash() {
   };
 }
 
-// ---------- рулетка без зеро ----------
 const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
 const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const PICKS = { red: 'Красное', black: 'Чёрное', even: 'Чёт', odd: 'Нечет', low: '1–18', high: '19–36', d1: '1–12', d2: '13–24', d3: '25–36' };
@@ -787,8 +791,8 @@ const pickName = p => PICKS[p] || `№${p.slice(1)}`;
 function roulette() {
   let b, act, wheel, R, angle = 0, from = null, to = 0, lastTick = 0, shown = false;
   const step = Math.PI * 2 / 36;
-  const ease = k => 1 - (1 - k) ** 3 * (1 + 3 * k);   // мягкий разгон и долгое торможение
-  function face(d) {   // колесо рисуется один раз, потом только вращается
+  const ease = k => 1 - (1 - k) ** 3 * (1 + 3 * k);
+  function face(d) {
     const c = document.createElement('canvas'), size = R * 2; c.width = c.height = size * d;
     const x = c.getContext('2d'); x.scale(d, d); x.translate(R, R);
     const ring = x.createLinearGradient(-R, -R, R, R); ring.addColorStop(0, '#fff3b0'); ring.addColorStop(.5, '#b9770a'); ring.addColorStop(1, '#ffe27a');
@@ -818,7 +822,6 @@ function roulette() {
     } else { from = null; shown = false; angle += dt * .25; }
     x.save(); x.shadowColor = '#0009'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#000'; x.beginPath(); x.arc(cx, cy, R - 2, 0, 7); x.fill(); x.restore();
     x.save(); x.translate(cx, cy); x.rotate(angle); x.drawImage(wheel, -R, -R, R * 2, R * 2); x.restore();
-    // шарик бежит навстречу колесу по внешнему краю и плавно скатывается под стрелку
     if (s?.phase === 'spin') {
       const fall = Math.min(1, Math.max(0, (k - .55) / .4)), in_ = fall * fall * (3 - 2 * fall);
       const ballA = -Math.PI / 2 - (1 - ease(k)) * Math.PI * 4, ballR = R - 5 - R * .2 * in_ + Math.sin(fall * Math.PI * 3) * 5 * (1 - fall);
@@ -869,7 +872,6 @@ function roulette() {
   });
 }
 
-// ---------- банк: все ставят, один забирает всё ----------
 const HUES = ['#7c5cff', '#ff5c8a', '#ffb020', '#22c58b', '#2fa8ff', '#ff6a3d', '#c04cff', '#a8d425'];
 function jackpot() {
   let b, act, from = null, angle = 0, shown = false, lastTick = 0;
@@ -920,7 +922,7 @@ function jackpot() {
   $('#cancel').onclick = () => act('jackpotCancel', {});
 }
 
-// ---------- частицы на фоне, свой набор для каждой темы ----------
+// ---------- частицы на фоне ----------
 const FX = { mono: 'dust', paper: 'dust', ocean: 'bubble', sunset: 'ember', forest: 'leaf', neon: 'net', gold: 'spark', ruby: 'heart', violet: 'spark', ice: 'snow',
   coffee: 'steam', lime: 'firefly', aurora: 'aurora', lava: 'ember', space: 'star', sakura: 'petal', mint: 'bubble', sky: 'cloud', cyber: 'rain', steel: 'streak' };
 let particles = true;
@@ -932,12 +934,14 @@ const fx = (() => {
   const speeds = { bubble: [-45, -15], ember: [-70, -25], steam: [-30, -14], snow: [20, 55], petal: [25, 55], leaf: [22, 50], heart: [-32, -12], rain: [180, 340], streak: [-6, 6], firefly: [-10, 10], cloud: [0, 0], dust: [-9, 9], spark: [-8, 8], star: [1, 5], net: [-18, 18], aurora: [-4, 4] };
   const make = () => ({ x: R(0, w), y: R(0, h), r: R(.4, 1), vy: R(...speeds[kind]), p: R(0, 6.3), s: R(.6, 2) });
   function set(name, accent) {
-    kind = FX[name]; color = accent;
-    const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
-    list = Array.from({ length: { net: 30, cloud: 6, aurora: 30, star: 80, snow: 60, rain: 45, dust: 40 }[kind] || 30 }, make);
+    kind = FX[name] || 'dust'; color = accent;
+    const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight;
+    c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+    list = Array.from({ length: { net: 26, cloud: 6, aurora: 30, star: 80, snow: 60, rain: 45, dust: 40 }[kind] || 30 }, make);
   }
   function shape(q, t) {
-    const { x: px, y: py, r, p } = q, glow = (rad, a) => { const g = x.createRadialGradient(px, py, 0, px, py, rad); g.addColorStop(0, color); g.addColorStop(1, color + '00'); x.globalAlpha = a; x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); };
+    const { x: px, y: py, r, p } = q;
+    const glow = (rad, a) => { const g = x.createRadialGradient(px, py, 0, px, py, rad); g.addColorStop(0, color); g.addColorStop(1, color + '00'); x.globalAlpha = a; x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); };
     x.fillStyle = color; x.strokeStyle = color; x.lineWidth = 1.2;
     const dot = (rad, a) => { x.globalAlpha = a; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); };
     const turn = fn => { x.save(); x.translate(px, py); x.rotate(Math.sin(t * q.s + p) * 1.4 + p); fn(); x.restore(); };
@@ -945,68 +949,49 @@ const fx = (() => {
     else if (kind === 'snow') { x.fillStyle = '#fff'; dot(1 + r * 3, .35 + r * .4); }
     else if (kind === 'petal' || kind === 'leaf') turn(() => { x.globalAlpha = .6; x.beginPath(); x.moveTo(0, -9 * r - 2); x.quadraticCurveTo(8 * r + 2, 0, 0, 9 * r + 2); x.quadraticCurveTo(-8 * r - 2, 0, 0, -9 * r - 2); x.fill(); });
     else if (kind === 'heart') { x.globalAlpha = .4; x.font = `${10 + r * 14}px system-ui`; x.fillText('♥', px, py); }
-    else if (kind === 'spark' || kind === 'star') { const a = .2 + .75 * Math.abs(Math.sin(t * q.s + p)); if (kind === 'star' && r < .85) dot(r * 1.5, a); else { const s = 2 + r * 5; x.globalAlpha = a; x.beginPath(); x.moveTo(px, py - s); x.quadraticCurveTo(px, py, px + s, py); x.quadraticCurveTo(px, py, px, py + s); x.quadraticCurveTo(px, py, px - s, py); x.quadraticCurveTo(px, py, px, py - s); x.fill(); } }
-    else if (kind === 'firefly') glow(5 + r * 9, .25 + .6 * Math.abs(Math.sin(t * q.s + p)));
-    else if (kind === 'ember') { glow(3 + r * 6, .75); dot(r * 1.6, .9); }
-    else if (kind === 'steam') glow(14 + r * 30, .09);
-    else if (kind === 'cloud') { x.fillStyle = '#fff'; x.globalAlpha = .55; x.beginPath(); for (const [dx, dy, rr] of [[0, 0, 26], [28, -10, 32], [60, 2, 24], [30, 8, 30]]) { x.moveTo(px + dx + rr * (.5 + r), py + dy); x.arc(px + dx * (.5 + r), py + dy, rr * (.5 + r), 0, 7); } x.fill(); }
-    else if (kind === 'rain') { x.globalAlpha = .5 * r; x.fillRect(px, py, 1.6, 10 + r * 22); }
-    else if (kind === 'streak') { x.globalAlpha = .22; x.fillRect(px, py, 14 + r * 46, 1.2); }
-    else if (kind === 'aurora') glow(50 + r * 60, .045 + .03 * Math.sin(t * .6 + p));
-    else dot(.8 + r * 2.2, .18 + r * .3);
+    else if (kind === 'rain') { x.globalAlpha = .22 + r * .3; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py + 10 + r * 24); x.stroke(); }
+    else if (kind === 'streak') { x.globalAlpha = .18 + r * .3; x.beginPath(); x.moveTo(px, py); x.lineTo(px + 12 + r * 30, py); x.stroke(); }
+    else if (kind === 'cloud') { glow(70 + r * 50, .05); }
+    else if (kind === 'net') { dot(1.6 + r * 1.2, .7); }
+    else if (kind === 'ember' || kind === 'spark' || kind === 'firefly') { glow(10 + r * 10, .2 + Math.sin(t * q.s + p) * .08); dot(1.2 + r * 2, .55 + r * .4); }
+    else if (kind === 'star') { dot(.6 + r * 1.2, .5 + r * .4); }
+    else if (kind === 'steam' || kind === 'aurora') { glow(30 + r * 30, .05); }
+    else { glow(8 + r * 6, .14); dot(1 + r * 2, .4 + r * .3); }
   }
-  function step(ms) {
-    requestAnimationFrame(step);
-    if (ms - last < 32 || document.hidden) return;   // 30 кадров/с, чтобы не садить батарею
-    const dt = Math.min(.05, (ms - last) / 1000), t = ms / 1000; last = ms;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.hidden) { last = now; return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!w || !h) return;
     x.clearRect(0, 0, w, h);
     if (!particles) return;
     for (const q of list) {
       q.y += q.vy * dt;
-      q.x += (kind === 'cloud' ? 6 + q.r * 10 : kind === 'streak' ? 60 + q.r * 120 : kind === 'rain' ? 0 : Math.sin(t * q.s * .7 + q.p) * (kind === 'firefly' || kind === 'aurora' ? 22 : 12)) * dt;
-      if (kind === 'net') q.x += Math.cos(q.p) * 14 * dt;
-      if (q.y < -60) q.y = h + 50; if (q.y > h + 60) q.y = -50; if (q.x < -130) q.x = w + 60; if (q.x > w + 130) q.x = -110;
-      shape(q, t);
+      if (q.vy < 0 ? q.y < -20 : q.y > h + 20) q.y = q.vy < 0 ? h + 20 : -20;
+      shape(q, now / 1000);
     }
-    if (kind === 'net') for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-      const d = Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y);
-      if (d < 90) { x.globalAlpha = .25 * (1 - d / 90); x.beginPath(); x.moveTo(list[i].x, list[i].y); x.lineTo(list[j].x, list[j].y); x.stroke(); }
+    if (kind === 'net') {
+      x.strokeStyle = color; x.lineWidth = .6;
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        for (let j = i + 1; j < list.length; j++) {
+          const b = list[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+          if (d < 160) { x.globalAlpha = (1 - d / 160) * .35; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+        }
+      }
     }
     x.globalAlpha = 1;
   }
-  requestAnimationFrame(step);
+  addEventListener('resize', () => { if (kind) set(theme, THEMES[theme][3]); });
+  requestAnimationFrame(tick);
   return { set };
 })();
 
-// ---------- слоты ----------
-const SYM = ['cherry', 'lemon', 'bell', 'clover', 'gem', 'seven'];
-function slots() {
-  playing = null;
-  const strip = end => Array.from({ length: 24 }, (_, i) => `<div>${ICONS[i === 23 ? SYM[end] : SYM[Math.random() * 6 | 0]] || ''}</div>`).join('');
-  screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'])}<div class="slots">${[0, 1, 2].map(i => `<div class="reel"><div id="r${i}"><div>${ICONS[SYM[i + 3]] || ''}</div></div></div>`).join('')}</div><h2 id="res">&nbsp;</h2><button class="main wide" id="go">Крутить</button>
-    <div class="pay">${[['seven', 500, 5], ['gem', 100, 2], ['clover', 40, 1], ['bell', 18, .5], ['lemon', 12, .5], ['cherry', 8, 0]].map(([k, three, two]) => `<div>${ICONS[k] || k}<b>×${three}</b><small>${two ? `пара ×${two}` : ''}</small></div>`).join('')}</div>`);
-  const v = view;
-  $('#go').onclick = async () => {
-    if (bet > me.coins) return toast('Не хватает xanax, уменьшите ставку');
-    $('#go').disabled = true; $('#res').innerHTML = '&nbsp;';
-    const j = await call('slots', { bet }).catch(() => null);
-    if (v !== view) return;
-    if (!j) return void ($('#go').disabled = false);
-    set('bal', me.coins - j.reward);
-    j.reels.forEach((n, i) => {
-      const el = $('#r' + i); el.style.transition = 'none'; el.innerHTML = strip(n); el.style.transform = 'translateY(0)'; el.offsetHeight;
-      el.style.transition = `transform ${1.4 + i * .55}s cubic-bezier(.2,.75,.25,1.04)`; el.style.transform = `translateY(-${23 * 100}px)`;
-      setTimeout(() => { if (v === view) { beep(420 + i * 120, 90, 'triangle', .1); tick(); } }, (1400 + i * 550) * .92);
-    });
-    await sleep(2700);
-    if (v !== view) return;
-    set('res', j.reward > bet ? `Выигрыш ${j.reward}` : j.reward ? `Возврат ${j.reward}` : `−${bet}`); set('bal', me.coins);
-    if (j.reward > bet) { jingle(); confetti(); buzz('success'); }
-    $('#go').disabled = false;
-  };
-}
-
+// ---------- запуск ----------
 ready = true;
 paint();
-call('me').then(menu).catch(e => $('#game').textContent = tg.initData ? `Не удалось войти: ${e.message}. Отправьте боту /start и откройте заново.` : 'Откройте игру через бота в Telegram');
+(async () => {
+  try { me = await call('me'); menu(); }
+  catch (e) { $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Откройте игру из Telegram.</p><p class="sub">${esc(e.message)}</p>`; }
+})();
 </script></body></html>
