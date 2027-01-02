@@ -62,7 +62,16 @@ function auth(initData) {
   return JSON.parse(p.get('user'));
 }
 
-const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, wins: u.wins, losses: u.losses, entry: ENTRY });
+// уровни: 1–5 по 10 000, дальше каждый следующий уровень стоит 100 000, максимум 100
+const level = c => c <= 40000 ? Math.max(1, Math.ceil(c / 10000)) : Math.min(100, 5 + Math.floor((c - 40001) / 100000));
+const levelFrom = l => l === 1 ? 0 : l <= 5 ? (l - 1) * 10000 + 1 : 40001 + (l - 5) * 100000;
+// то, что о человеке видят другие; pid — случайный, Telegram ID не раскрывается
+function card(u) {
+  if (!u.pid) { u.pid = crypto.randomBytes(8).toString('hex'); save(u); }
+  return { pid: u.pid, name: u.name || 'Игрок', photo: u.photo || '', lvl: level(u.coins) };
+}
+const byPid = pid => Object.values(db.users).find(x => x.pid && x.pid === pid);
+const profile = u => ({ ...card(u), admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, wins: u.wins, losses: u.losses, entry: ENTRY });
 
 function settle(u, reward, bet) {
   u.coins += reward;
@@ -75,8 +84,26 @@ const api = {
     if (game !== 'coins' && !Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
     const val = x => game === 'coins' ? x.coins : x.best?.[game];
     const all = Object.values(db.users).filter(x => Number.isInteger(val(x))).sort((a, b) => val(b) - val(a));
-    return { rows: all.slice(0, 20).map(x => ({ name: x.name || 'Игрок', v: val(x), me: x === u })),
+    return { rows: all.slice(0, 20).map(x => ({ ...card(x), v: val(x), me: x === u })),
       place: all.indexOf(u) + 1, mine: val(u) ?? null, players: all.length };
+  },
+  profile(u, { pid }) {
+    const x = byPid(pid);
+    if (!x) throw new Error('Игрок не найден');
+    const lvl = level(x.coins);
+    return { player: { ...card(x), balance: x.coins, wins: x.wins, losses: x.losses, best: x.best || {}, username: x.username || '', me: x === u,
+      from: levelFrom(lvl), next: lvl < 100 ? levelFrom(lvl + 1) : 0,
+      place: 1 + Object.values(db.users).filter(o => o.coins > x.coins).length } };
+  },
+  async gift(u, { pid, amount }) {
+    const to = byPid(pid);
+    if (!to) throw new Error('Игрок не найден');
+    if (to === u) throw new Error('Себе подарить нельзя');
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > MAX_BET) throw new Error('Неверная сумма');
+    if (u.coins < amount) throw new Error('Не хватает xanax');
+    u.coins -= amount; to.coins += amount; save(u, to);
+    await tg('sendMessage', { chat_id: Number(to.id), text: `🎁 ${u.name} дарит вам ${amount} xanax` }).catch(() => {});
+    return profile(u);
   },
   players(u) {
     if (!u.admin) throw new Error('Только для админов');
@@ -246,7 +273,7 @@ function view(name, u) {
     number: name === 'roulette' && r.phase === 'spin' ? r.number : undefined,
     ticket: name === 'jackpot' && r.phase === 'spin' ? r.ticket : undefined,
     winner: name === 'jackpot' && r.phase === 'spin' ? r.winner : undefined,
-    bets: r.bets.map(({ id, ...b }) => ({ ...b, who: r.bets.findIndex(x => x.id === id), me: id === u.id })) };
+    bets: r.bets.map(({ id, ...b }) => ({ ...b, ...card(db.users[id]), who: r.bets.findIndex(x => x.id === id), me: id === u.id })) };
 }
 // ставки, прерванные выключением сервера, возвращаются
 for (const [id, u] of Object.entries(db.users)) { u.id = id; if (u.escrow) { u.coins += u.escrow; u.escrow = 0; save(u); } }
@@ -271,7 +298,9 @@ http.createServer(async (req, res) => {
     const u = user(tgUser.id);
     u.admin = ADMINS.has(String(tgUser.id));
     const first = String(tgUser.first_name || 'Игрок').slice(0, 24);
-    if (u.name !== first) { u.name = first; save(u); }
+    const photo = /^https:\/\//.test(tgUser.photo_url || '') ? String(tgUser.photo_url).slice(0, 300) : '';
+    const username = /^\w{3,32}$/.test(tgUser.username || '') ? tgUser.username : '';
+    if (u.name !== first || u.photo !== photo || u.username !== username) { Object.assign(u, { name: first, photo, username }); save(u); }
     const result = await api[name](u, body, tgUser);
     if (name !== 'room') save(u, ...(name === 'give' ? [db.users[body.id]] : []));
     send(200, result);
@@ -282,11 +311,17 @@ http.createServer(async (req, res) => {
 async function onUpdate(up) {
   const m = up.message;
   if (!m) return;
+  if (m.text?.startsWith('/profile') && m.chat.type === 'private') {
+    const u = user(m.from.id); u.name ||= String(m.from.first_name || 'Игрок').slice(0, 24); save(u);
+    return tg('sendMessage', { chat_id: m.chat.id, text: `👤 ${u.name}\n⭐ Уровень ${level(u.coins)}\n💊 ${u.coins} xanax\n🏆 Побед ${u.wins} · поражений ${u.losses}`,
+      reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
+  }
   if (m.text?.startsWith('/start'))
     return tg('sendMessage', { chat_id: m.chat.id, text: '🎰 Играйте на ксанаксы (xanax), ловите удачу и поднимайтесь на вершину топа!',
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
 
+if (!process.env.NO_POLL) tg('setMyCommands', { commands: [{ command: 'start', description: 'Играть' }, { command: 'profile', description: 'Мой профиль' }] }).catch(e => console.error(e.message));
 // кнопка меню бота всегда ведёт на актуальный адрес (на телефоне он меняется после перезапуска)
 if (APP_URL && !process.env.NO_POLL) tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Играть', web_app: { url: APP_URL } } }).catch(e => console.error(e.message));
 

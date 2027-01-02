@@ -71,6 +71,13 @@ button.main{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 82%,#ff
 button[data-p]{position:relative}button[data-p].on{box-shadow:inset 0 0 0 2.5px #ffd54a}button[data-p].on:disabled{opacity:.85}
 button[data-p][data-sum]:not([data-sum=""])::after{content:attr(data-sum);position:absolute;top:-6px;right:-4px;min-width:22px;padding:2px 5px;border-radius:11px;background:#ffd54a;color:#241800;font:800 11px system-ui;z-index:1}
 button.slim{padding:11px;font-size:14px;color:var(--mut)}
+.ava{position:relative;display:inline-flex!important;flex:none!important;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font:700 16px system-ui;overflow:hidden}
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lv{font:800 10px system-ui;font-style:normal;padding:2px 6px;border-radius:8px;background:color-mix(in srgb,var(--a) 30%,transparent);vertical-align:1px}
+.list [data-pid]:active{opacity:.7}
+.wallet .ava{width:62px;height:62px;font-size:26px;margin-bottom:6px;box-shadow:0 0 0 3px var(--a)}.wallet small{display:block}
+.big .ava{width:96px;height:96px;font-size:40px;box-shadow:0 0 0 3px var(--a);margin-top:4px}
+.bar{height:10px;max-width:320px;margin:0 auto 6px;border-radius:5px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--a);border-radius:5px}
 </style></head><body>
 <div id="bg"></div><canvas id="fx"></canvas>
 <div id="game"></div><div id="modal"></div><div id="toast"></div>
@@ -187,7 +194,7 @@ function back() {
     button('Продолжить', true, close) + button('Начать заново', false, () => { playing = null; GAMES[g][1](); }) + button('В меню', false, menu));
 }
 tg.BackButton?.onClick(back);
-const paused = () => $('#modal').className === 'show';
+const paused = () => $('#modal').className === 'show';   // у профиля класс 'show info'
 function confetti() {
   for (let i = 0; i < 36; i++) {
     const c = document.createElement('i'); c.className = 'bit';
@@ -200,7 +207,7 @@ const tile = (id, name, i) => `<button class="tile ${id === 'jackpot' ? 'hero' :
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
   const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать xanax']] : [])], sound = mute ? 'Включить звук' : 'Выключить звук';
-  $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet"><small>Ваш баланс</small><b id="bal">${me.coins}</b><span>xanax</span><p>Побед ${me.wins} · Поражений ${me.losses}</p></div>
+  $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet" data-pid="${me.pid}">${ava(me)}<small>${esc(me.name)} · уровень ${me.lvl}</small><b id="bal">${me.coins}</b><span>xanax</span><p>Побед ${me.wins} · Поражений ${me.losses} · нажмите, чтобы открыть профиль</p></div>
     <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, n, i + 7)).join('')}</div><button class="wide" id="snd">${sound}</button>`;
   $('#snd').onclick = () => { mute = !mute; try { localStorage.setItem('mute', mute ? '1' : '0'); } catch {} beep(660); menu(); };
   const act = { bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
@@ -244,7 +251,7 @@ async function leaderboard(game) {
   const j = await call('top', { game });
   const names = { coins: 'Xanax', ...Object.fromEntries(Object.entries(GAMES).filter(([k]) => ['basketball', 'bowling'].includes(k)).map(([k, g]) => [k, g[0]])) };
   screen(`<h2>Топ игроков</h2><div class="row tabs">${Object.entries(names).map(([k, n]) => `<button data-g="${k}" class="${k === game ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * .04}s"><b>${i < 3 ? `<i class="medal m${i}" style="font-style:normal">${i + 1}</i>` : i + 1}</b><span>${esc(r.name)}</span><strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
+    <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" data-pid="${r.pid}" style="animation-delay:${i * .04}s"><b>${i < 3 ? `<i class="medal m${i}" style="font-style:normal">${i + 1}</i>` : i + 1}</b>${who(r)}<strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
     <p class="sub">${j.place ? `Ваше место: ${j.place} из ${j.players}` : ''}</p>`);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => leaderboard(b.dataset.g));
 }
@@ -633,6 +640,36 @@ function room(name, html, draw, update) {
 const people = (bets, right) => bets.length ? bets.map(b => `<div class="${b.me ? 'me' : ''}"><span>${esc(b.name)}</span>${right(b)}</div>`).join('') : '<p class="sub">Пока никто не поставил</p>';
 const put = (id, html) => { const e = $('#' + id); if (e && e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } };
 // «кто куда поставил»: список спрятан под кнопкой, выбор запоминается
+// аватарка из Telegram, а если фото скрыто — цветной кружок с буквой
+const ava = p => `<span class="ava" style="background:hsl(${parseInt((p.pid || '0').slice(0, 4), 16) % 360},60%,45%)">${esc([...(p.name || '?')][0].toUpperCase())}${p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+const who = (p, extra = '') => `${ava(p)}<span>${esc(p.name)} <em class="lv">${p.lvl}</em>${extra}</span>`;
+const row = (p, inner) => `<div class="${p.me ? 'me' : ''}" data-pid="${p.pid}">${inner}</div>`;
+async function openProfile(pid) {
+  const { player: p } = await call('profile', { pid });
+  tick(); tg.BackButton?.show();
+  const done = p.next ? Math.min(100, (p.balance - p.from) / (p.next - p.from) * 100) : 100;
+  modal(`<div class="big">${ava(p)}</div><h2>${esc(p.name)}</h2>
+    <div class="bar"><i style="width:${done}%"></i></div><p class="sub">Уровень ${p.lvl}${p.next ? ` · до следующего ${p.next - p.balance} xanax` : ' · максимальный'}</p>
+    ${tiles(['Xanax', p.balance, 'p1'], ['Место', p.place, 'p2'])}${tiles(['Победы', p.wins, 'p3'], ['Поражения', p.losses, 'p4'])}
+    ${p.me ? '' : `<input id="gsum" inputmode="numeric" pattern="[0-9]*" placeholder="Сколько подарить"><button class="main wide" id="gift">Подарить xanax</button>`}
+    ${p.username ? '<button class="wide" id="tgp">Открыть в Telegram</button>' : p.me ? '' : '<p class="sub">Имя пользователя в Telegram скрыто</p>'}
+    <button class="wide" id="shut">Закрыть</button>`);
+  $('#modal').classList.add('info');   // профиль не ставит игру на паузу
+  $('#shut').onclick = close;
+  if (p.username) $('#tgp').onclick = () => tg.openTelegramLink(`https://t.me/${p.username}`);
+  if (p.me) return;
+  let armed = 0;
+  $('#gsum').oninput = () => { armed = 0; set('gift', 'Подарить xanax'); };
+  $('#gift').onclick = async () => {
+    const v = Number($('#gsum').value);
+    if (!Number.isSafeInteger(v) || v < 1) return toast('Введите сумму');
+    if (v > me.coins) return toast(`У вас только ${me.coins}`);
+    if (armed !== v) { armed = v; return set('gift', `Точно подарить ${v}? Нажмите ещё раз`); }
+    $('#gift').disabled = true;
+    await call('gift', { pid, amount: v }).then(() => { buzz('success'); toast(`Подарено ${v} xanax`); set('bal', me.coins); openProfile(pid); }).catch(() => { $('#gift').disabled = false; });
+  };
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-pid]'); if (el) openProfile(el.dataset.pid).catch(() => {}); });
 let showBets = false;
 try { showBets = localStorage.getItem('bets') === '1'; } catch {}
 const drawer = '<button class="wide slim" id="toggle"></button><div class="list" id="list" hidden></div>';
@@ -700,7 +737,7 @@ function crash() {
     if (!canOut) { button = mine?.m ? `Забрали ${mine.win}` : s.phase === 'bet' ? (mine ? 'Ставка принята' : `Поставить ${bet}`) : 'Ждите следующий раунд'; go.textContent = button; }
     if (old && old.phase !== s.phase && s.phase === 'end' && mine && !mine.m) lose();
     put('hist', s.history.map(p => `<i style="background:${p >= 10 ? '#a855f7' : p >= 2 ? '#16a34a' : '#475069'}">×${p.toFixed(2)}</i>`).join(''));
-    players(s.bets, ([q]) => `<div class="${q.me ? 'me' : ''}"><span>${esc(q.name)}</span><strong>${q.bet}</strong><strong class="${q.m ? 'good' : ''}">${q.m ? `×${q.m.toFixed(2)} → ${q.win}` : s.phase === 'end' ? 'сгорело' : '…'}</strong></div>`);
+    players(s.bets, ([q]) => row(q, `${who(q)}<strong>${q.bet}</strong><strong class="${q.m ? 'good' : ''}">${q.m ? `×${q.m.toFixed(2)} → ${q.win}` : s.phase === 'end' ? 'сгорело' : '…'}</strong>`));
   };
   act = room('rocket', `<div class="hist" id="hist"></div><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button>${drawer}<p class="sub">Честный рандом, RTP 100%</p>`, draw, update);
   b = board(Math.min(380, innerHeight * .46));
@@ -782,7 +819,7 @@ function roulette() {
     put('mine', mine.length ? mine.map(q => `<i>${pickName(q.pick)} <b>${q.bet}</b></i>`).join('') : `<span>${open ? 'Выберите, куда поставить' : 'Ставки закрыты'}</span>`);
     set('count', `Ставок ${mine.length} из 3`);
     put('hist', s.history.slice(0, 9).map(n => `<i style="background:${REDS.includes(n) ? '#d91f3c' : '#2a2c36'}">${n}</i>`).join(''));
-    players(s.bets, list => `<div class="${list[0].me ? 'me' : ''}"><span>${esc(list[0].name)}<br><small>${list.map(q => `${pickName(q.pick)} ${q.bet}`).join(' · ')}</small></span><strong>${list.reduce((a, q) => a + q.bet, 0)}</strong></div>`);
+    players(s.bets, list => row(list[0], `${who(list[0], `<br><small>${list.map(q => `${pickName(q.pick)} ${q.bet}`).join(' · ')}</small>`)}<strong>${list.reduce((a, q) => a + q.bet, 0)}</strong>`));
   };
   const btn = (p, mult, cls = '') => `<button data-p="${p}" class="${cls}" disabled>${pickName(p)}<small>×${mult}</small></button>`;
   const amounts = [...new Set([10, 50, 100, 500, bet])].sort((a, b) => a - b);
@@ -845,7 +882,7 @@ function jackpot() {
     const total = s.bets.reduce((a, q) => a + q.bet, 0), mine = s.bets.find(q => q.me);
     $('#go').disabled = s.phase !== 'bet'; set('go', mine ? `Добавить ${bet}` : `Войти в банк на ${bet}`);
     $('#cancel').style.display = s.phase === 'bet' && mine && s.bets.length === 1 ? '' : 'none';
-    put('list', s.bets.length ? s.bets.map((q, i) => `<div class="${q.me ? 'me' : ''}"><i class="dot" style="background:${HUES[i % HUES.length]}"></i><span>${esc(q.name)}</span><strong>${q.bet}</strong><strong class="pc">${(q.bet / total * 100).toFixed(1)}%</strong></div>`).join('') : '<p class="sub">Банк пуст. Сделайте первую ставку.</p>');
+    put('list', s.bets.length ? s.bets.map((q, i) => row(q, `<i class="dot" style="background:${HUES[i % HUES.length]}"></i>${who(q)}<strong>${q.bet}</strong><strong class="pc">${(q.bet / total * 100).toFixed(1)}%</strong>`)).join('') : '<p class="sub">Банк пуст. Сделайте первую ставку.</p>');
     put('last', s.history.map(q => `<p class="sub">${esc(q.name)} забрал ${q.total} с шансом ${q.chance}%</p>`).join(''));
   };
   act = room('jackpot', `<p class="sub">Чем больше ставка, тем выше шанс забрать весь банк. Без комиссии.</p><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button><button class="wide" id="cancel" style="display:none">Забрать ставку</button><div class="list" id="list"></div><div id="last"></div>`, draw, update);
