@@ -7,7 +7,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg2)}
 body{margin:0;padding:14px 16px calc(28px + env(safe-area-inset-bottom));min-height:100vh;color:var(--fg);font:16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center}
-#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#bg{position:fixed;inset:0;z-index:-2;pointer-events:none}#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;margin:0;border-radius:0}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 #game>*{animation:in .25s ease-out backwards}
 button{font:600 16px -apple-system,system-ui,sans-serif;color:var(--fg);border:0;background:var(--card);border-radius:14px;padding:15px 16px;transition:transform .15s ease,opacity .15s}
@@ -25,7 +25,7 @@ h1{font-size:34px;font-weight:700;margin:8px 0 2px;letter-spacing:-.6px}h2{font-
 .tile.hero{grid-column:1/-1;height:170px}.tile.hero img,.tile.hero svg{width:122px;height:122px}
 .wrap{position:relative;max-width:min(400px,46vh);margin:0 auto}.wrap #gl{max-width:100%}
 .over{position:absolute;left:0;right:0;top:14px;font:800 44px -apple-system,system-ui;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 4px 18px #000;pointer-events:none}.over.good{color:#3ddc84}.over.bad{color:#ff4d5e}
-.picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;max-width:400px;margin:auto}.picks button{padding:13px 2px;font-size:14px}.picks button:nth-child(1){background:#d11f38;color:#fff}.picks button:nth-child(2){background:#16171d;color:#fff}.picks button:nth-child(3){background:#148a40;color:#fff}.picks button.on{box-shadow:0 0 0 2.5px var(--a)}
+.picks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;max-width:400px;margin:auto}.picks button{padding:13px 2px;font-size:14px}
 .slots{display:flex;gap:10px;justify-content:center;padding:14px;max-width:370px;margin:0 auto 6px;border-radius:24px;background:linear-gradient(160deg,#d8a93a,#6d4a0c)}
 .reel{width:100px;height:100px;overflow:hidden;border-radius:16px;background:linear-gradient(#0a0b10,#2a2d3a 50%,#0a0b10)}.reel div div{height:100px;display:flex;align-items:center;justify-content:center;font-size:12px}.reel img{width:84px;height:84px}
 .pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-width:370px;margin:10px auto}.pay div{background:var(--card);border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:center}.pay img{width:40px;height:40px}.pay small{font-size:11px;color:var(--mut)}
@@ -44,17 +44,28 @@ canvas{display:block;margin:0 auto 8px;border-radius:24px;touch-action:none}
 .in{position:relative;width:80px;height:80px;transform-style:preserve-3d;transition:transform 2.6s cubic-bezier(.25,.6,.25,1)}
 .face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;border-radius:14px;background:linear-gradient(145deg,#fff,#cfd2da);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face i{width:14px;height:14px;border-radius:50%;background:#101014;place-self:center;visibility:hidden}.face i.on{visibility:visible}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;max-width:400px;margin:0 auto 10px;border-radius:20px;background:#0006;touch-action:none}
-.tiles div{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#ffffff14}
-.tiles div.v{box-shadow:inset 0 -4px 0 #0004}.tiles div.pop{animation:pop .18s}@keyframes pop{50%{transform:scale(1.1)}}
 .list{max-width:420px;margin:auto}.list>*{display:flex;width:100%;gap:12px;align-items:center;padding:13px 15px;margin-bottom:6px;border-radius:14px;background:var(--card);text-align:left}
 .list .me{box-shadow:inset 0 0 0 2px var(--a)}.list b{width:28px;text-align:center}.list span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list small{color:var(--mut)}
 .medal{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;color:#2a1c00;background:linear-gradient(145deg,#ffe58a,#d99a10)}.m1{background:linear-gradient(145deg,#f4f6fa,#9aa3b2)}.m2{background:linear-gradient(145deg,#f5c08a,#a85d24)}
 .sw{height:92px;border-radius:20px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px;font-weight:600}.sw.on{box-shadow:0 0 0 2.5px var(--a)}.sw u{width:18px;height:18px;border-radius:50%;text-decoration:none}
 .bit{position:fixed;width:7px;height:12px;border-radius:2px;pointer-events:none;z-index:8;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translate3d(var(--x),105vh,0) rotate(620deg)}}
 #toast{position:fixed;left:16px;right:16px;bottom:24px;background:#1c1c1ef2;color:#fff;padding:14px;border-radius:16px;transition:.25s;transform:translateY(140px);opacity:0;z-index:9;pointer-events:none}#toast.show{transform:none;opacity:1}
+.wallet{max-width:420px;margin:10px auto 14px;padding:16px;border-radius:26px;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 28%,transparent),var(--card) 70%);box-shadow:inset 0 0 0 1px var(--line),0 12px 30px #0003}
+.wallet small{color:var(--mut);display:block}.wallet b{font-size:42px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}.wallet span{margin-left:8px;color:var(--mut);font-weight:700}.wallet p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.tile{position:relative;height:150px;background:radial-gradient(90% 70% at 25% 0%,#ffffff4d,transparent 65%),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 #fff5,inset 0 0 0 1px #ffffff1f,0 10px 24px color-mix(in srgb,var(--c1) 35%,transparent)}
+.tile::after{content:'';position:absolute;inset:-60% auto -60% -60%;width:34%;background:linear-gradient(90deg,transparent,#ffffff2e,transparent);transform:rotate(18deg);animation:sheen 5s ease-in-out infinite;pointer-events:none}@keyframes sheen{0%,60%{left:-60%}100%{left:160%}}
+.tile em{position:absolute;top:10px;right:10px;font:800 10px system-ui;letter-spacing:.6px;padding:4px 7px;border-radius:8px;background:#0006;color:#6dffa6}
+.tile.hero img{width:132px;height:132px}.tile img{animation:float 3.6s ease-in-out infinite}@keyframes float{50%{transform:translateY(-5px)}}
+button.main{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 82%,#fff),var(--a));box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.sheet>img{width:112px;height:112px}
+.hist{display:flex;gap:6px;overflow:hidden;max-width:400px;margin:0 auto 8px;height:24px}.hist i{font:700 12px system-ui;font-style:normal;color:#fff;padding:5px 8px;border-radius:8px;flex:none}
+.list .good{color:#3ddc84}.list .pc{min-width:58px;text-align:right}.list .dot{width:12px;height:12px;border-radius:50%;flex:none}.list>div{animation:in .25s}
+.picks button{padding:10px 2px;font-size:15px}.picks small{display:block;font-size:11px;opacity:.65}.picks .red,.nums .red{background:#d11f38;color:#fff}.picks .black,.nums .black{background:#1b1c24;color:#fff}
+.picks button:nth-child(n){box-shadow:inset 0 0 0 1px var(--line)}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:400px;margin:8px auto}.nums button{padding:9px 0;border-radius:10px;font-size:14px}
+.reel img{animation:none}
 </style></head><body>
-<div id="bg"></div>
+<div id="bg"></div><canvas id="fx"></canvas>
 <div id="game"></div><div id="modal"></div><div id="toast"></div>
 <script>
 const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
@@ -99,7 +110,7 @@ const THEMES = {
   cyber: ['Киберпанк', '#002b36', '#21002b', '#f9f002'], steel: ['Сталь', '#3c424d', '#101216', '#dfe6f2'],
 };
 const LIGHT = ['paper', 'sakura', 'mint', 'sky'];
-let theme = 'mono';
+let theme = 'mono', ready = false;
 try { const t = localStorage.getItem('theme'); if (Object.hasOwn(THEMES, t)) theme = t; } catch {}
 function paint() {
   const [, a, b, c] = THEMES[theme], light = LIGHT.includes(theme), s = document.body.style;
@@ -109,28 +120,50 @@ function paint() {
   // спокойный неподвижный градиент: не тормозит
   $('#bg').style.background = `radial-gradient(90% 55% at 15% 0%,${c}2e,transparent 70%),radial-gradient(80% 50% at 100% 35%,${c}17,transparent 70%),linear-gradient(180deg,${a},${b} 80%)`;
   document.body.classList.toggle('light', light);
+  if (ready) fx.set(theme, c);
   try { tg.setHeaderColor(a); tg.setBackgroundColor(b); } catch {}
 }
-// ---------- значки и камни ----------
-const svg = b => `<svg viewBox="0 0 100 100">${b}</svg>`;
+// ---------- значки: векторные 2D-картинки (каждая — отдельный <img>, чтобы градиенты не пересекались) ----------
+const art = body => `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${body}</svg>`)}">`;
+const lg = (id, a, b, x = 0, y = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const rg = (id, a, b, cx = .35, cy = .3) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const gold = lg('au', '#fff3b0', '#d98b00'), shine = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="#fff"/>`;
+const sectors = (cx, cy, r, n, color) => Array.from({ length: n }, (_, i) => {
+  const a = i / n * 6.2832, b = (i + 1) / n * 6.2832;
+  return `<path d="M${cx} ${cy}L${cx + r * Math.cos(a)} ${cy + r * Math.sin(a)}A${r} ${r} 0 0 1 ${cx + r * Math.cos(b)} ${cy + r * Math.sin(b)}z" fill="${color(i)}"/>`;
+}).join('');
+const pin = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0c11 0 11 17 5 26 10 15 12 31 3 47h-16c-9-16-7-32 3-47C-11 17-11 0 0 0z" fill="url(#pn)"/><path d="M-6 22H6M-7 28H7" stroke="#e0243c" stroke-width="3.4"/></g>`;
+const cube = (x, y, r, dots) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-26" y="-22" width="52" height="52" rx="13" fill="#8f97ad"/><rect x="-26" y="-28" width="52" height="52" rx="13" fill="url(#dc)"/>${dots.map(([a, b]) => `<circle cx="${a}" cy="${b - 2}" r="5.2" fill="#e0243c"/>`).join('')}</g>`;
 const ICONS = {
-  basketball: svg('<defs><radialGradient id="bb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffbd7a"/><stop offset="1" stop-color="#b94a0e"/></radialGradient></defs><circle cx="50" cy="50" r="43" fill="url(#bb)"/><path d="M7 50H93M50 7V93M20 20C45 36 45 64 20 80M80 20C55 36 55 64 80 80" stroke="#48200a" stroke-width="3" fill="none"/>'),
-  bowling: svg('<path d="M38 8c15 0 14 22 8 32 12 18 14 36 4 52H26C16 76 18 58 30 40 24 30 23 8 38 8z" fill="#f4f5f8"/><path d="M28 31h20" stroke="#e23d6d" stroke-width="6"/><circle cx="70" cy="70" r="25" fill="#3451b5"/><g fill="#0b1030"><circle cx="64" cy="61" r="4"/><circle cx="76" cy="60" r="4"/><circle cx="72" cy="72" r="4"/></g>'),
-  dice: svg('<g transform="rotate(-9 50 50)"><rect x="16" y="16" width="70" height="70" rx="16" fill="#aeb4c2"/><rect x="11" y="11" width="70" height="70" rx="16" fill="#f7f8fb"/><g fill="#15131f"><circle cx="28" cy="29" r="7"/><circle cx="46" cy="46" r="7"/><circle cx="64" cy="63" r="7"/></g></g>'),
-  g2048: svg('<rect x="12" y="16" width="76" height="76" rx="16" fill="#a86a10"/><rect x="12" y="8" width="76" height="76" rx="16" fill="#f5b71c"/><text x="50" y="57" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" font-family="system-ui">2048</text>'),
-  bonus: svg('<rect x="14" y="40" width="72" height="50" rx="8" fill="#e23d6d"/><rect x="8" y="27" width="84" height="19" rx="6" fill="#ff6a92"/><path d="M50 27v63" stroke="#ffd56a" stroke-width="12"/><path d="M50 27C30 3 11 24 50 27 89 24 70 3 50 27z" fill="none" stroke="#ffd56a" stroke-width="7"/>'),
-  top: svg('<path d="M26 10h48v22c0 34-48 34-48 0z" fill="#ffc53d"/><path d="M26 18H10c0 20 10 26 20 26M74 18h16c0 20-10 26-20 26" stroke="#ffc53d" stroke-width="7" fill="none"/><path d="M44 54h12v20H44zM30 74h40v14H30z" fill="#c98e14"/>'),
-  theme: svg('<circle cx="50" cy="50" r="42" fill="#f1f3f8"/><circle cx="32" cy="36" r="9" fill="#e23d6d"/><circle cx="54" cy="27" r="9" fill="#f5b71c"/><circle cx="72" cy="44" r="9" fill="#3fbf38"/><circle cx="34" cy="62" r="9" fill="#2370e6"/><circle cx="62" cy="68" r="11" fill="#444a58"/>'),
+  crash: art(`<defs>${lg('h', '#ffffff', '#b9c2dd', 1, 0)}${lg('f', '#fff6a8', '#ff3d00')}${lg('w', '#ff6b81', '#c9002f')}</defs><g transform="rotate(38 60 60)"><path d="M48 82Q60 128 72 82z" fill="url(#f)"/><path d="M54 82Q60 106 66 82z" fill="#fff8cf"/><path d="M42 58Q22 70 24 94L46 80zM78 58q20 12 18 36L74 80z" fill="url(#w)"/><path d="M60 6c20 16 24 46 16 78H44C36 52 40 22 60 6z" fill="url(#h)"/><path d="M60 6c8 6 13 14 16 23H44c3-9 8-17 16-23z" fill="url(#w)"/><circle cx="60" cy="50" r="12" fill="#1b2350"/><circle cx="60" cy="50" r="8.5" fill="#4fd8ff"/><circle cx="57" cy="47" r="3" fill="#fff"/><rect x="46" y="80" width="28" height="6" rx="3" fill="#6b7496"/></g>${shine(20, 28, 8)}${shine(100, 88, 6)}${shine(96, 20, 4)}`),
+  roulette: art(`<defs>${gold}${rg('c', '#ffe9a8', '#a96a00')}</defs><circle cx="60" cy="60" r="56" fill="url(#au)"/><circle cx="60" cy="60" r="50" fill="#3a1d0b"/>${sectors(60, 60, 47, 18, i => i % 2 ? '#e0243c' : '#17181f')}<circle cx="60" cy="60" r="29" fill="#6b3a17" stroke="url(#au)" stroke-width="3"/><path d="M60 38v44M38 60h44" stroke="url(#au)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="60" r="10" fill="url(#c)"/><circle cx="86" cy="35" r="7" fill="#fff"/>`),
+  jackpot: art(`<defs>${gold}${lg('p', '#a66bff', '#3c128f')}</defs>${[[30, 38], [52, 26], [78, 30], [94, 44], [44, 44], [70, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="url(#au)" stroke="#a96a00" stroke-width="2"/><circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#fff3b0" stroke-width="2"/>`).join('')}<path d="M18 52h84c2 34-12 60-42 60S16 86 18 52z" fill="url(#p)"/><rect x="12" y="46" width="96" height="14" rx="7" fill="url(#au)"/><path d="M60 68l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="url(#au)"/>${shine(104, 20, 9)}${shine(14, 22, 6)}`),
+  slots: art(`<defs>${lg('b', '#ff5a6e', '#9c0a26')}${gold}</defs><rect x="12" y="22" width="84" height="84" rx="18" fill="url(#b)"/><path d="M20 22c6-20 62-20 68 0z" fill="url(#au)"/><rect x="20" y="42" width="68" height="36" rx="8" fill="#fff"/><path d="M43 42v36M65 42v36" stroke="#c9ced8" stroke-width="2"/>${[31, 54, 77].map(x => `<text x="${x}" y="70" text-anchor="middle" font-family="Arial" font-size="29" font-weight="900" fill="#e0243c">7</text>`).join('')}<rect x="26" y="88" width="56" height="9" rx="4.5" fill="url(#au)"/><path d="M98 70h8V36" stroke="#dfe4f0" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="106" cy="30" r="10" fill="url(#au)"/>`),
+  basketball: art(`<defs>${rg('b', '#ffc07a', '#b9430a')}</defs><ellipse cx="60" cy="110" rx="36" ry="6" fill="#0005"/><circle cx="60" cy="56" r="50" fill="url(#b)"/><path d="M10 56h100M60 6v100M25 21c27 18 27 52 0 70M95 21c-27 18-27 52 0 70" stroke="#3d1703" stroke-width="3.4" fill="none"/><ellipse cx="41" cy="30" rx="17" ry="10" fill="#fff4" transform="rotate(-35 41 30)"/>`),
+  bowling: art(`<defs>${lg('pn', '#ffffff', '#c3c9da', 1, 0)}${rg('b', '#7d9dff', '#101c66')}</defs><ellipse cx="60" cy="108" rx="48" ry="7" fill="#0005"/>${pin(30, 20, 1)}${pin(57, 8, 1.1)}<circle cx="80" cy="77" r="32" fill="url(#b)"/><g fill="#070d33"><circle cx="72" cy="64" r="5"/><circle cx="87" cy="62" r="5"/><circle cx="82" cy="77" r="5"/></g><ellipse cx="66" cy="60" rx="5" ry="10" fill="#fff4" transform="rotate(40 66 60)"/>`),
+  dice: art(`<defs>${lg('dc', '#ffffff', '#d3d8e6', 1, 1)}</defs>${cube(42, 46, -16, [[-12, -12], [0, 0], [12, 12]])}${cube(80, 76, 14, [[-12, -12], [12, -12], [0, 0], [-12, 12], [12, 12]])}`),
+  bonus: art(`<defs>${lg('b', '#ff7aa8', '#c0134e')}${gold}</defs><rect x="20" y="52" width="80" height="56" rx="10" fill="url(#b)"/><rect x="12" y="36" width="96" height="24" rx="8" fill="url(#b)" stroke="#fff4"/><path d="M52 36h16v72H52z" fill="url(#au)"/><path d="M60 36C34 4 14 30 60 36c46-6 26-32 0 0z" fill="none" stroke="url(#au)" stroke-width="9"/>${shine(102, 22, 8)}`),
+  top: art(`<defs>${gold}</defs><path d="M34 26H14c0 24 12 32 28 32M86 26h20c0 24-12 32-28 32" stroke="url(#au)" stroke-width="9" fill="none"/><path d="M30 12h60v30c0 46-60 46-60 0z" fill="url(#au)"/><path d="M52 74h16v18H52z" fill="#c98e14"/><rect x="34" y="90" width="52" height="18" rx="5" fill="url(#au)"/><path d="M60 24l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#fff"/>`),
+  theme: art(`<defs>${lg('p', '#ffffff', '#cfd5e6')}</defs><path d="M60 8C28 8 8 32 8 60s24 52 52 52c14 0 14-9 10-16-5-10 1-18 14-18h10c12 0 18-7 18-18C112 30 88 8 60 8z" fill="url(#p)"/>${[[34, 38, '#e23d6d'], [60, 28, '#f5b71c'], [88, 44, '#3fbf38'], [30, 66, '#2370e6'], [46, 90, '#8b3dff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`).join('')}`),
+  take: art(`<defs>${gold}</defs>${[92, 74, 56].map(y => `<ellipse cx="60" cy="${y + 8}" rx="42" ry="16" fill="#a96a00"/><ellipse cx="60" cy="${y}" rx="42" ry="16" fill="url(#au)"/>`).join('')}<path d="M60 6v30M45 21h30" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
+  give: art(`<defs>${lg('p', '#8dffb0', '#12a05a')}${gold}</defs><circle cx="48" cy="36" r="22" fill="url(#p)"/><path d="M8 108c0-56 80-56 80 0z" fill="url(#p)"/><circle cx="90" cy="70" r="24" fill="url(#au)"/><path d="M90 58v24M78 70h24" stroke="#7a4b00" stroke-width="7" stroke-linecap="round"/>`),
+  cherry: art(`<defs>${rg('c', '#ff7a8a', '#a40022')}</defs><path d="M38 74C42 42 62 22 86 12M80 76C78 48 76 28 86 12" stroke="#2f9e44" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M86 12c14-6 26 2 28 12-12 8-24 4-28-12z" fill="#37b24d"/><circle cx="36" cy="84" r="25" fill="url(#c)"/><circle cx="82" cy="86" r="25" fill="url(#c)"/><circle cx="28" cy="75" r="6" fill="#fff7"/><circle cx="74" cy="77" r="6" fill="#fff7"/>`),
+  lemon: art(`<defs>${rg('l', '#fff9a0', '#e5a800')}</defs><path d="M12 72C8 44 44 16 78 24c10-8 26-4 26 8-2 4 0 8 4 14 8 30-28 60-62 52-10 8-30 4-30-10 2-6 0-10-4-16z" fill="url(#l)"/><ellipse cx="42" cy="46" rx="16" ry="8" fill="#fff8" transform="rotate(-35 42 46)"/>`),
+  bell: art(`<defs>${gold}</defs><circle cx="60" cy="16" r="9" fill="#c98e14"/><path d="M60 18c30 0 32 34 34 52 2 14 10 16 14 22H12c4-6 12-8 14-22 2-18 4-52 34-52z" fill="url(#au)"/><rect x="10" y="88" width="100" height="12" rx="6" fill="url(#au)" stroke="#a96a00"/><circle cx="60" cy="106" r="11" fill="#c98e14"/><path d="M42 38c-7 10-7 28-9 40" stroke="#fff9" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+  clover: art(`<defs>${lg('g', '#7dff8a', '#0f7d2c', 1, 1)}</defs><path d="M62 62c4 22 12 36 26 48" stroke="#0f7d2c" stroke-width="8" fill="none" stroke-linecap="round"/>${[0, 90, 180, 270].map(a => `<path transform="rotate(${a} 60 56)" d="M60 56C30 44 30 12 48 10c8 0 12 6 12 12 0-6 4-12 12-12 18 2 18 34-12 46z" fill="url(#g)"/>`).join('')}`),
+  gem: art(`<defs>${lg('g', '#bff3ff', '#0a6ad6', 1, 1)}</defs><path d="M30 18h60l24 30-54 60L6 48z" fill="url(#g)"/><path d="M6 48h108M30 18l12 30 18-30 18 30 12-30M42 48l18 60 18-60" stroke="#ffffffaa" stroke-width="2.5" fill="none"/>${shine(96, 22, 10)}`),
+  seven: art(`<defs>${lg('s', '#ff7a6b', '#c40024')}${gold}</defs><path d="M22 14h80v18C78 58 70 82 68 110H38c4-32 18-54 34-72H46v12H22z" fill="url(#s)" stroke="url(#au)" stroke-width="6" stroke-linejoin="round"/>`),
 };
 const GAMES = {
-  crash: ['Ракета', () => crash(), 'Множитель растёт. Успейте забрать до взрыва'],
-  roulette: ['Рулетка', () => roulette(), 'Европейская, 37 секторов'],
+  jackpot: ['Банк', () => jackpot(), 'Все ставят, один забирает всё. Шанс равен вашей доле'],
+  crash: ['Ракета', () => crash(), 'Общий раунд. Заберите до взрыва. RTP 100%'],
+  roulette: ['Рулетка', () => roulette(), 'Общий стол без зеро. RTP 100%'],
   slots: ['Слоты', () => slots(), 'Три барабана, семёрки платят ×500'],
   basketball: ['Баскетбол', () => basketball(), '2 попадания ×0,5 · 3 ×1 · 4 ×2 · 5 ×3,5'],
   bowling: ['Боулинг', () => bowling(), '8 кеглей ×1 · 9 ×1,5 · страйк ×3'],
   dice: ['Кубики', () => dice(), 'Больше, чем у бота: ×2. Ничья в пользу бота'],
-  g2048: ['2048', () => g2048(), '2500 очков ×1 · 5000 ×2 · 10000 ×3'],
 };
+const ONLINE = ['jackpot', 'crash', 'roulette'];
 
 // ---------- окна и экраны ----------
 function modal(html) { $('#modal').innerHTML = `<div class="sheet">${html}</div>`; $('#modal').className = 'show'; }
@@ -155,13 +188,13 @@ function confetti() {
     document.body.append(c); setTimeout(() => c.remove(), 2800);
   }
 }
-const COLORS = { crash: ['#5b2be0', '#12063f'], roulette: ['#c3163a', '#3a0512'], slots: ['#f08a00', '#5a1d00'], basketball: ['#e8641c', '#4a1602'], bowling: ['#1f6fe5', '#071c4a'], dice: ['#12a06a', '#03321f'], g2048: ['#b0309c', '#320a30'], bonus: ['#e23d6d', '#4a0a20'], top: ['#b8860b', '#3a2600'], theme: ['#4b5563', '#15181d'], take: ['#0e8f8a', '#032f2d'], give: ['#2f6f3e', '#0a2411'] };
-const tile = (id, icon, name, i) => `<button class="tile ${id === 'crash' ? 'hero' : ''}" data-id="${id}" style="animation-delay:${i * .04}s;background:radial-gradient(80% 60% at 30% 0%,#ffffff40,transparent 70%),linear-gradient(160deg,${COLORS[id][0]},${COLORS[id][1]})">${icon}<b>${name}</b></button>`;
+const COLORS = { jackpot: ['#7b3ff2', '#1d0752'], crash: ['#2b3ad6', '#0a0b45'], roulette: ['#c3163a', '#3a0512'], slots: ['#f08a00', '#5a1d00'], basketball: ['#e8641c', '#4a1602'], bowling: ['#1f6fe5', '#071c4a'], dice: ['#12a06a', '#03321f'], bonus: ['#e23d6d', '#4a0a20'], top: ['#b8860b', '#3a2600'], theme: ['#4b5563', '#15181d'], take: ['#0e8f8a', '#032f2d'], give: ['#2f6f3e', '#0a2411'] };
+const tile = (id, name, i) => `<button class="tile ${id === 'jackpot' ? 'hero' : ''}" data-id="${id}" style="animation-delay:${i * .05}s;--c1:${COLORS[id][0]};--c2:${COLORS[id][1]}">${ONLINE.includes(id) ? '<em>ONLINE</em>' : ''}${ICONS[id]}<b>${name}</b></button>`;
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
   const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать xanax']] : [])], sound = mute ? 'Включить звук' : 'Выключить звук';
-  $('#game').innerHTML = `<h1>Игротека</h1><p class="sub">Выберите игру</p>${tiles(['Xanax', me.coins, 'bal'], ['Победы', me.wins, 'w'], ['Поражения', me.losses, 'l'])}
-    <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, ICONS[id] || '', g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, ICONS[id] || ICONS.bonus, n, i + 7)).join('')}</div><button class="wide" id="snd">${sound}</button>`;
+  $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet"><small>Ваш баланс</small><b id="bal">${me.coins}</b><span>xanax</span><p>Побед ${me.wins} · Поражений ${me.losses}</p></div>
+    <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, n, i + 7)).join('')}</div><button class="wide" id="snd">${sound}</button>`;
   $('#snd').onclick = () => { mute = !mute; try { localStorage.setItem('mute', mute ? '1' : '0'); } catch {} beep(660); menu(); };
   const act = { bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
   document.querySelectorAll('.tile').forEach(t => t.onclick = () => { tick(); (act[t.dataset.id] || (() => intro(t.dataset.id)))(); });
@@ -183,7 +216,7 @@ function intro(id) {
       if (!Number.isSafeInteger(v) || v < 1) return toast('Введите ставку от 1');
       if (v > me.coins) return toast(`У вас только ${me.coins}`);
       bet = v; $('#amount').blur(); GAMES[id][1]();
-    }) + (['dice', 'crash', 'roulette', 'slots'].includes(id) ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
+    }) + (!['basketball', 'bowling'].includes(id) ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
   document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { $('#amount').value = Math.max(1, +b.dataset.v); tick(); });
 }
 // админ: выдать xanax любому игроку
@@ -202,15 +235,16 @@ async function admin() {
 }
 async function leaderboard(game) {
   const j = await call('top', { game });
-  const names = { coins: 'Xanax', ...Object.fromEntries(Object.entries(GAMES).filter(([k]) => ['basketball', 'bowling', 'g2048'].includes(k)).map(([k, g]) => [k, g[0]])) };
+  const names = { coins: 'Xanax', ...Object.fromEntries(Object.entries(GAMES).filter(([k]) => ['basketball', 'bowling'].includes(k)).map(([k, g]) => [k, g[0]])) };
   screen(`<h2>Топ игроков</h2><div class="row tabs">${Object.entries(names).map(([k, n]) => `<button data-g="${k}" class="${k === game ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="list">${j.rows.map((r, i) => `<div class="${r.me ? 'me' : ''}" style="animation-delay:${i * .04}s"><b>${i < 3 ? `<i class="medal m${i}" style="font-style:normal">${i + 1}</i>` : i + 1}</b><span>${esc(r.name)}</span><strong>${r.v}</strong></div>`).join('') || '<p class="sub">Пока пусто. Сыграйте первым.</p>'}</div>
     <p class="sub">${j.place ? `Ваше место: ${j.place} из ${j.players}` : ''}</p>`);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => leaderboard(b.dataset.g));
 }
 function themes() {
-  screen(`<h2>Темы</h2><p class="sub">${Object.keys(THEMES).length} бесплатных</p><div class="grid">${Object.entries(THEMES).map(([k, [n, a, b, c]]) =>
+  screen(`<h2>Темы</h2><button class="wide" id="fxt">${particles ? 'Выключить частицы' : 'Включить частицы'}</button><div class="grid">${Object.entries(THEMES).map(([k, [n, a, b, c]]) =>
     `<button class="sw ${k === theme ? 'on' : ''}" data-k="${k}" style="background:radial-gradient(90% 90% at 100% 0%,${c}66,transparent 70%),linear-gradient(160deg,${a},${b});color:${LIGHT.includes(k) ? '#111' : '#fff'}"><span>${n}</span><u style="background:${c}"></u></button>`).join('')}</div>`);
+  $('#fxt').onclick = () => { particles = !particles; try { localStorage.setItem('fx', particles ? '1' : '0'); } catch {} themes(); };
   document.querySelectorAll('.sw').forEach(s => s.onclick = () => { theme = s.dataset.k; try { localStorage.setItem('theme', theme); } catch {} paint(); const y = scrollY; themes(); scrollTo(0, y); });
 }
 function result(paid, id) {
@@ -257,14 +291,20 @@ const M = {
 let G = null;
 function engine() {
   if (G) return G;
-  const canvas = document.createElement('canvas'); canvas.id = 'gl'; canvas.width = 600; canvas.height = 800;
+  const canvas = document.createElement('canvas'); canvas.id = 'gl'; const res = Math.round(Math.min(400, innerWidth) * Math.min(3, devicePixelRatio || 1));
+  canvas.width = res; canvas.height = Math.round(res * 4 / 3);
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 p,n;uniform mat4 M,V;varying vec3 N,W,L;
     void main(){vec4 w=M*vec4(p,1.);W=w.xyz;L=p;N=mat3(M[0].xyz,M[1].xyz,M[2].xyz)*n;gl_Position=V*w;}`));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec3 N,W,L;uniform vec3 C,E,A,BG;uniform float alpha;uniform int mode;
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec3 N,W,L;uniform vec3 C,E,A,BG;uniform float alpha;uniform int mode;
     float hash(float x){return fract(sin(x*91.7)*437.5);}
     void main(){
       vec3 c=C;float gloss=.35;
@@ -366,53 +406,6 @@ function thrower(canvas, drag, go) {
 function stage(title, a, b) {
   screen(`${tiles(a, b, ['Ставка', bet, 'st'])}<p class="sub" id="info">${title}</p><div id="slot"></div>`);
   const e = engine(); $('#slot').append(e.canvas); return e;
-}
-
-// ---------- объёмные значки: рисуются тем же 3D-движком ----------
-function makeIcons() {
-  const g = engine(); if (!g) return;
-  const c = g.canvas, w = c.width, h = c.height; c.width = c.height = 320;
-  const tilt = M.mul(M.rot(1, 0, 0, -.45), M.rot(0, 1, 0, .6));
-  const at = (x, y, z, sx, sy = sx, sz = sx) => M.all(M.t(x, y, z), M.s(sx, sy, sz));
-  const ball = (x, y, z, r, col, mode = 0) => g.draw(g.sphere, M.all(M.t(x, y, z), tilt, M.s(r)), col, mode);
-  const cube = (x, y, z, s, col, turn = tilt) => g.draw(g.box, M.all(turn, M.t(x, y, z), M.s(s)), col);
-  const coin = (x, y, z) => { g.draw(g.cyl, at(x, y, z, .55, .16, .55), '#d99a10'); g.draw(g.sphere, at(x, y + .16, z, .55, .05, .55), '#ffd54a'); };
-  const scenes = {
-    basketball: () => ball(0, 0, 0, .95, '#e8701c', 1),
-    bowling: () => { g.draw(g.pin, M.all(M.t(-.32, -.95, .3), M.s(3.1)), '#f6f6f2', 3); ball(.45, -.42, -.35, .52, '#2a3da8'); for (const [x, y] of [[.34, -.22], [.52, -.24], [.44, -.4]]) ball(x, y, -.86, .055, '#05071a'); },
-    dice: () => {
-      const s = .62; cube(0, 0, 0, s, '#f4f5f8');
-      const dot = p => g.draw(g.sphere, M.all(tilt, M.t(...p), M.s(.1)), '#15131f');
-      dot([0, 0, -s]); for (const k of [-.28, .28]) dot([k, s, k]); for (const k of [-.3, 0, .3]) dot([-s, k, k]);
-    },
-    g2048: () => { for (const [x, y, col] of [[-.38, .38, '#f5b71c'], [.38, .38, '#e8833a'], [-.38, -.38, '#e0473f'], [.38, -.38, '#7a46d6']]) cube(x, y, 0, .36, col); },
-    bonus: () => { g.draw(g.box, M.all(tilt, at(0, -.2, 0, .62, .48, .62)), '#e23d6d'); g.draw(g.box, M.all(tilt, at(0, .34, 0, .72, .14, .72)), '#ff6a92'); g.draw(g.box, M.all(tilt, at(0, -.05, 0, .12, .56, .74)), '#ffd56a'); for (const x of [-.18, .18]) g.draw(g.ring, M.all(tilt, M.t(x, .64, 0), M.rot(1, 0, 0, 1.57), M.s(.17, 2.5, .17)), '#ffd56a'); },
-    top: () => { g.draw(g.sphere, at(0, .3, 0, .6, .68, .6), '#ffc53d'); g.draw(g.cyl, at(0, -.65, 0, .14, .45, .14), '#d99a10'); g.draw(g.box, at(0, -.75, 0, .48, .16, .4), '#c98e14'); for (const x of [-.6, .6]) g.draw(g.rim, M.all(M.t(x, .4, 0), M.rot(1, 0, 0, 1.57), M.s(.27)), '#ffc53d'); },
-    theme: () => { [['#e23d6d', -.45, .35], ['#f5b71c', .2, .52], ['#3fbf38', .55, -.08], ['#2370e6', .05, -.5], ['#a04fe8', -.55, -.3]].forEach(([col, x, y]) => ball(x, y, 0, .34, col)); },
-    take: () => { for (let i = 0; i < 5; i++) coin(Math.sin(i * 2) * .06, -.7 + i * .26, 0); },
-    give: () => { for (let i = 0; i < 3; i++) coin(-.35, -.7 + i * .26, .1); coin(.35, .35, -.2); ball(.35, -.5, -.2, .24, '#3fbf38'); },
-  };
-  Object.assign(scenes, {
-    crash: () => { const t = M.rot(0, 0, 1, -.65); const d = (m, x, col) => g.draw(m, M.all(t, x), col);
-      d(g.sphere, at(0, .1, 0, .38, .78, .38), '#f1f3f8'); d(g.sphere, at(0, .72, 0, .2, .32, .2), '#ff3b55'); d(g.sphere, at(0, .25, -.36, .15, .15, .06), '#36c8ff');
-      for (const x of [-.4, .4]) d(g.box, M.all(M.t(x, -.42, 0), M.rot(0, 0, 1, x > 0 ? .5 : -.5), M.s(.14, .3, .05)), '#ff3b55');
-      d(g.sphere, at(0, -.85, 0, .2, .34, .2), '#ffa229'); d(g.sphere, at(0, -.76, -.1, .11, .2, .11), '#fff2a8'); },
-    roulette: () => { const t = M.rot(1, 0, 0, -.85); const d = (m, x, col) => g.draw(m, M.all(t, x), col);
-      d(g.sphere, at(0, -.1, 0, .98, .18, .98), '#7a4a22'); for (let i = 0; i < 16; i++) d(g.box, M.all(M.rot(0, 1, 0, i * .3927), M.t(0, .08, .72), M.s(.15, .07, .2)), i % 2 ? '#e0243c' : '#15161c');
-      d(g.sphere, at(0, .12, 0, .42, .24, .42), '#e8c36a'); d(g.sphere, at(.5, .3, -.5, .13), '#ffffff'); },
-    slots: () => { g.draw(g.box, M.all(tilt, M.s(.75, .6, .35)), '#e0243c'); for (const x of [-.44, 0, .44]) g.draw(g.box, M.all(tilt, at(x, .02, -.36, .19, .3, .05)), '#ffffff'); for (const x of [-.44, 0, .44]) g.draw(g.sphere, M.all(tilt, at(x, .02, -.43, .11)), '#f5b71c'); g.draw(g.sphere, at(.88, .55, 0, .16), '#ffd54a'); g.rod([.75, -.1, 0], [.88, .5, 0], .05, '#c9ced8'); },
-    cherry: () => { ball(-.42, -.35, 0, .45, '#e0243c'); ball(.42, -.42, -.1, .45, '#c81236'); g.rod([-.4, 0, 0], [.1, .8, 0], .05, '#2f9e44'); g.rod([.4, -.05, -.1], [.1, .8, 0], .05, '#2f9e44'); },
-    lemon: () => g.draw(g.sphere, M.all(M.rot(0, 0, 1, .45), at(0, 0, 0, .95, .68, .68)), '#ffd60a'),
-    bell: () => { g.draw(g.sphere, at(0, .15, 0, .6, .7, .6), '#ffbf1f'); g.draw(g.sphere, at(0, -.35, 0, .85, .22, .85), '#ffd54a'); ball(0, -.68, 0, .18, '#c98e14'); ball(0, .85, 0, .14, '#c98e14'); },
-    clover: () => { for (const [x, y] of [[-.38, .38], [.38, .38], [-.38, -.2], [.38, -.2]]) g.draw(g.sphere, at(x, y, 0, .42, .42, .2), '#2fbf4a'); g.rod([0, 0, 0], [.2, -.95, 0], .07, '#1d7a32'); },
-    gem: () => g.draw(g.box, M.all(tilt, M.rot(0, 0, 1, .785), M.s(.6, .6, .6)), '#27b4ff'),
-    seven: () => { for (const [a, b] of [[[-.6, .7, 0], [.62, .7, 0]], [[.62, .7, 0], [-.15, -.85, 0]]]) { g.rod(a, b, .19, '#ff2d55'); ball(...a, .19, '#ff2d55'); ball(...b, .19, '#ff2d55'); } },
-  });
-  for (const [name, draw] of Object.entries(scenes)) {
-    g.frame([0, .6, -3], .2, 2.45, 0); draw();
-    ICONS[name] = `<img alt="" src="${c.toDataURL()}">`;
-  }
-  c.width = w; c.height = h;
 }
 
 // ---------- баскетбол ----------
@@ -608,140 +601,272 @@ function dice() {
   };
 }
 
-// ---------- 2048 ----------
-const NUM = { 2: '#5b6275', 4: '#6c6f92', 8: '#e8833a', 16: '#e5632f', 32: '#e0473f', 64: '#d62d55', 128: '#c99a14', 256: '#b9880c', 512: '#3f9e4d', 1024: '#1f8fa8', 2048: '#7a46d6' };
-async function g2048() {
-  await begin('g2048');
-  screen(`${tiles(['Очки', 0, 'score'], ['Макс', 2, 'max'], ['Ставка', bet, 'st'])}<div class="tiles" id="t"></div><p class="sub">Свайпайте в любую сторону</p><button class="wide" id="end">Завершить и получить выплату</button>`);
-  const v = view; let a = Array(16).fill(0), score = 0, fresh = [];
-  const add = () => { const free = a.map((x, i) => x ? -1 : i).filter(i => i >= 0); if (!free.length) return; const i = free[Math.random() * free.length | 0]; a[i] = Math.random() < .9 ? 2 : 4; fresh.push(i); };
-  const line = (d, n) => [0, 1, 2, 3].map(k => d === 'left' ? n * 4 + k : d === 'right' ? n * 4 + 3 - k : d === 'up' ? k * 4 + n : (3 - k) * 4 + n);
-  const slide = (b, d) => {
-    let gain = 0, moved = false; const out = [...b], merged = [];
-    for (let n = 0; n < 4; n++) {
-      const ids = line(d, n), vals = ids.map(i => b[i]).filter(Boolean), res = [];
-      for (let k = 0; k < vals.length; k++) if (vals[k] === vals[k + 1]) { res.push(vals[k] * 2); gain += vals[k] * 2; merged.push(ids[res.length - 1]); k++; } else res.push(vals[k]);
-      ids.forEach((i, k) => { const x = res[k] || 0; if (x !== b[i]) moved = true; out[i] = x; });
-    }
-    return { out, gain, moved, merged };
-  };
-  const draw = () => {
-    $('#t').innerHTML = a.map((x, i) => `<div class="${x ? 'v' : ''} ${fresh.includes(i) ? 'pop' : ''}" style="${x ? `background:${NUM[x] || '#111'};font-size:${x > 999 ? 20 : 26}px` : ''}">${x || ''}</div>`).join('');
-    set('score', score); set('max', Math.max(2, ...a));
-  };
-  gestures($('#t'), d => {
-    const r = slide(a, d); if (!r.moved || sent) return;
-    a = r.out; score += r.gain; fresh = r.merged; if (r.gain) tick(); add(); draw();
-    if (!['left', 'right', 'up', 'down'].some(k => slide(a, k).moved)) finish('g2048', score, v);
-  });
-  $('#end').onclick = () => finish('g2048', score, v);
-  add(); add(); draw();
+// ---------- плавная 2D-графика: холст с учётом плотности пикселей ----------
+function board(h) {
+  const w = Math.min(400, innerWidth - 32), d = Math.min(3, devicePixelRatio || 1), c = document.createElement('canvas');
+  c.width = w * d; c.height = h * d; c.style.cssText = `width:${w}px;height:${h}px`;
+  const x = c.getContext('2d'); x.scale(d, d); x.imageSmoothingQuality = 'high';
+  $('#slot').append(c);
+  return { x, w, h, d };
 }
+// общий каркас онлайн-комнаты: раз в 0,7 с забирает состояние с сервера
+function room(name, html, draw, update) {
+  playing = null;
+  screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'], ['Онлайн', 1, 'on'])}${html}`);
+  const v = view;
+  let s = null, busy = false, asked = 0;
+  const apply = j => { if (v !== view || !j) return; const old = s; s = j; s.start = performance.now() - (j.now - j.at); set('bal', j.coins); set('on', j.online); update(s, old); };
+  const act = (fn, data) => call(fn, data).then(j => { tick(); apply(j); }).catch(() => {});
+  loop(v, (dt, time) => {
+    if (!busy && performance.now() - asked > 700) { busy = true; asked = performance.now(); call('room', { name }).then(apply).catch(() => {}).finally(() => busy = false); }
+    draw(s, s ? performance.now() - s.start : 0, time, dt);
+  });
+  return act;
+}
+const people = (bets, right) => bets.length ? bets.map(b => `<div class="${b.me ? 'me' : ''}"><span>${esc(b.name)}</span>${right(b)}</div>`).join('') : '<p class="sub">Пока никто не поставил</p>';
+const put = (id, html) => { const e = $('#' + id); if (e && e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } };
+const myBet = () => { if (bet > me.coins) { toast('Не хватает xanax, уменьшите ставку'); return false; } return true; };
+const left = (s, t) => Math.max(0, Math.ceil((s.length - t) / 1000));
+const lose = () => { beep(110, 350, 'sawtooth', .08); buzz('error'); };
+const won = () => { jingle(); confetti(); buzz('success'); };
 
 // ---------- ракета ----------
-async function crash() {
-  if (!engine()) return toast('Это устройство не поддерживает 3D');
-  playing = null;
-  screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'])}<p class="sub" id="info">Заберите выигрыш до взрыва</p><div class="wrap"><div class="over" id="mult">×1.00</div><div id="slot"></div></div><button class="main wide" id="go">Запустить</button>`);
-  const g = engine(); $('#slot').append(g.canvas);
-  const v = view, stars = Array.from({ length: 70 }, () => [Math.random() * 8 - 4, Math.random() * 10 - 4, Math.random() * 5 + 1]);
-  let state = 'idle', id, start = 0, boom = 0, sparks = [], lastPoll = 0, polling = false, lastTone = 0;
-  const end = (j) => {
-    if (state !== 'fly') return;
-    state = j.crashed ? 'boom' : 'out'; boom = 0; playing = null;
-    $('#mult').textContent = `×${(j.crashed ? j.point : j.m).toFixed(2)}`; $('#mult').className = 'over ' + (j.crashed ? 'bad' : 'good');
-    set('info', j.crashed ? `Взрыв! −${bet}` : `Забрали ${j.reward}. Ракета долетела бы до ×${j.point.toFixed(2)}`);
-    set('bal', me.coins); $('#go').textContent = 'Запустить ещё'; $('#go').disabled = false;
-    if (j.crashed) { buzz('error'); beep(70, 500, 'sawtooth', .16); sparks = Array.from({ length: 60 }, () => ({ p: [0, 2, 0], s: [Math.random() * 5 - 2.5, Math.random() * 5 - 2.5, Math.random() * 3 - 1.5] })); }
-    else { buzz('success'); jingle(); confetti(); }
-  };
-  $('#go').onclick = async () => {
-    if (state === 'fly') { $('#go').disabled = true; const j = await call('crashOut', { id }).catch(() => null); if (v === view && j) end(j); return; }
-    if (bet > me.coins) return toast('Не хватает xanax, уменьшите ставку');
-    $('#go').disabled = true;
-    const j = await call('crashStart', { bet }).catch(() => null);
-    if (v !== view) return;
-    $('#go').disabled = false;
-    if (!j) return;
-    id = j.id; state = 'fly'; start = performance.now(); sparks = []; $('#mult').className = 'over'; set('bal', me.coins); set('info', 'Летим…'); $('#go').textContent = 'Забрать';
-  };
-  loop(v, (dt, time) => {
-    const sec = state === 'fly' ? (performance.now() - start) / 1000 : 0, m = Math.exp(.16 * sec);
-    if (state === 'fly') {
-      $('#mult').textContent = `×${m.toFixed(2)}`;
-      if (!polling && performance.now() - lastPoll > 350) { polling = true; lastPoll = performance.now(); call('crashPoll', { id }).then(j => { if (v === view && j.crashed) end(j); }).catch(() => {}).finally(() => polling = false); }
-      if (time - lastTone > .18) { lastTone = time; beep(200 + m * 90, 60, 'square', .025); }
+function crash() {
+  let b, act, button = '', lastTone = 0, boomAt = 0, sparks = [];
+  const stars = Array.from({ length: 90 }, () => [Math.random(), Math.random(), Math.random()]);
+  const draw = (s, t, time, dt) => {
+    const { x, w, h } = b, phase = s?.phase, m = phase === 'fly' ? Math.exp(.16 * t / 1000) : phase === 'end' ? s.point : 1;
+    const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#070421'); bg.addColorStop(.6, '#1b0c4e'); bg.addColorStop(1, '#4a1670'); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+    const speed = phase === 'fly' ? .04 + Math.min(.5, m * .04) : .01;
+    x.fillStyle = '#fff';
+    for (const p of stars) { p[1] += speed * dt * (.4 + p[2]); p[0] -= speed * dt * .4 * (.4 + p[2]); if (p[1] > 1) p[1] = 0; if (p[0] < 0) p[0] = 1; x.globalAlpha = .25 + p[2] * .6; x.beginPath(); x.arc(p[0] * w, p[1] * h, .4 + p[2] * 1.3, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+    // кривая полёта: точка на конце, где сидит ракета
+    const k = phase === 'bet' || !s ? 0 : 1 - Math.exp(-(m - 1) * 1.2), x0 = 26, y0 = h - 30, x1 = x0 + k * (w - 100), y1 = y0 - k * k * (h - 150) - k * 26;
+    if (k) {
+      const fill = x.createLinearGradient(0, y1, 0, y0); fill.addColorStop(0, '#ff4fa366'); fill.addColorStop(1, '#ff4fa300');
+      x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo((x0 + x1) / 2, y0, x1, y1); x.lineTo(x1, y0); x.fillStyle = fill; x.fill();
+      x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo((x0 + x1) / 2, y0, x1, y1); x.strokeStyle = '#ff5fb0'; x.lineWidth = 5; x.lineCap = 'round'; x.shadowColor = '#ff2d95'; x.shadowBlur = 16; x.stroke(); x.shadowBlur = 0;
     }
-    const speed = state === 'fly' ? 1.5 + m : .25, shake = state === 'fly' ? Math.min(.05, m * .006) : 0;
-    g.frame([Math.sin(time * 31) * shake, 2, -4], 0);
-    for (const s of stars) { s[1] -= speed * dt * (6 - s[2]) * .35; if (s[1] < -3) { s[1] = 7; s[0] = Math.random() * 8 - 4; } g.draw(g.sphere, M.all(M.t(...s), M.s(.016, .016 + speed * .02, .016)), '#ffffff', 4, .8); }
-    g.draw(g.sphere, M.all(M.t(-2.1, 4.2, 4), M.s(1)), '#5b6ee1', 0);
-    if (state !== 'boom') {
-      const y = 1.35 + Math.sin(time * 3) * .05, tilt = Math.sin(time * 1.7) * .07, body = M.all(M.t(0, y, 0), M.rot(0, 0, 1, tilt), M.rot(0, 1, 0, time * 1.4));
-      g.draw(g.sphere, M.all(body, M.t(0, .55, 0), M.s(.34, .72, .34)), '#eef0f6');
-      g.draw(g.sphere, M.all(body, M.t(0, 1.08, 0), M.s(.17, .3, .17)), '#ff3b55');
-      g.draw(g.sphere, M.all(body, M.t(0, .68, -.31), M.s(.12, .12, .05)), '#36c8ff');
-      g.draw(g.rim, M.all(body, M.t(0, .68, -.32), M.rot(1, 0, 0, 1.57), M.s(.13)), '#c9ced8');
-      for (let i = 0; i < 3; i++) g.draw(g.box, M.all(body, M.rot(0, 1, 0, i * 2.094), M.t(.36, .08, 0), M.rot(0, 0, 1, .5), M.s(.17, .26, .03)), '#ff3b55');
-      if (state !== 'idle') for (let i = 0; i < 16; i++) { const k = (time * 3 + i / 16) % 1; g.draw(g.sphere, M.all(M.t(Math.sin(i * 7 + time * 20) * k * .17 - Math.sin(tilt) * k, y - .2 - k * 1.1, 0), M.s(.17 * (1 - k) + .02)), k < .3 ? '#fff2a8' : k < .6 ? '#ffa229' : '#ff4a1f', 4, 1 - k); }
+    if (phase !== 'end') {
+      const bob = Math.sin(time * 5) * (phase === 'fly' ? 2 : 4);
+      x.save(); x.translate(x1 + 8, y1 - 10 + bob); x.rotate(.35 + .75 * Math.max(0, 1 - k * 1.6));
+      if (phase === 'fly') { const f = 30 + Math.sin(time * 47) * 7 + Math.random() * 6, fl = x.createLinearGradient(0, 18, 0, 20 + f); fl.addColorStop(0, '#fff7b0'); fl.addColorStop(.5, '#ff9d00'); fl.addColorStop(1, '#ff2d0000'); x.fillStyle = fl; x.beginPath(); x.moveTo(-10, 18); x.quadraticCurveTo(0, 30 + f * 1.4, 10, 18); x.fill(); }
+      x.fillStyle = '#e4173f'; x.beginPath(); x.moveTo(-11, 0); x.quadraticCurveTo(-28, 10, -25, 28); x.lineTo(-9, 18); x.moveTo(11, 0); x.quadraticCurveTo(28, 10, 25, 28); x.lineTo(9, 18); x.fill();
+      const hull = x.createLinearGradient(-14, 0, 14, 0); hull.addColorStop(0, '#fff'); hull.addColorStop(1, '#aab3d4'); x.fillStyle = hull; x.beginPath(); x.moveTo(0, -38); x.bezierCurveTo(18, -22, 18, 2, 12, 20); x.lineTo(-12, 20); x.bezierCurveTo(-18, 2, -18, -22, 0, -38); x.fill();
+      x.fillStyle = '#e4173f'; x.beginPath(); x.moveTo(0, -38); x.quadraticCurveTo(9, -31, 12, -22); x.lineTo(-12, -22); x.quadraticCurveTo(-9, -31, 0, -38); x.fill();
+      x.fillStyle = '#1b2350'; x.beginPath(); x.arc(0, -8, 8, 0, 7); x.fill(); x.fillStyle = '#4fd8ff'; x.beginPath(); x.arc(0, -8, 5.5, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(-2, -10, 2, 0, 7); x.fill();
+      x.restore(); boomAt = 0;
     } else {
-      boom += dt;
-      for (const p of sparks) { p.s[1] -= 2.5 * dt; p.p = p.p.map((x, i) => x + p.s[i] * dt); g.draw(g.sphere, M.all(M.t(...p.p), M.s(Math.max(0, .12 - boom * .06))), boom < .3 ? '#fff2a8' : '#ff6a1f', 4); }
+      if (!boomAt) { boomAt = time; sparks = Array.from({ length: 70 }, () => { const a = Math.random() * 6.3, v = 40 + Math.random() * 190; return [Math.cos(a) * v, Math.sin(a) * v, 2 + Math.random() * 5]; }); }
+      const a = time - boomAt;
+      if (a < 1.3) for (const [vx, vy, r] of sparks) { x.globalAlpha = 1 - a / 1.3; x.fillStyle = r > 5 ? '#fff3a8' : r > 3.5 ? '#ff9d00' : '#ff3d2e'; x.beginPath(); x.arc(x1 + vx * a, y1 + vy * a + 60 * a * a, r * (1 - a / 2), 0, 7); x.fill(); }
+      x.globalAlpha = 1;
     }
-  });
+    x.textAlign = 'center'; x.fillStyle = phase === 'end' ? '#ff5a6e' : '#fff'; x.font = '800 52px -apple-system,system-ui'; x.shadowColor = '#000a'; x.shadowBlur = 14;
+    x.fillText(!s ? '…' : phase === 'bet' ? `${left(s, t)} с` : `×${m.toFixed(2)}`, w / 2, 70);
+    x.font = '600 14px -apple-system,system-ui'; x.fillStyle = '#c9c2ff'; x.fillText(phase === 'bet' ? 'Делайте ставки' : phase === 'end' ? 'Взрыв!' : '', w / 2, 95); x.shadowBlur = 0;
+    if (phase === 'fly') {
+      if (time - lastTone > .2) { lastTone = time; beep(200 + Math.min(m, 12) * 80, 60, 'square', .02); }
+      const mine = s.bets.find(q => q.me && !q.m);
+      if (mine) { const text = `Забрать ${Math.floor(mine.bet * m)}`; if (text !== button) { button = text; $('#go').textContent = text; } }
+    }
+  };
+  const update = (s, old) => {
+    const mine = s.bets.find(q => q.me), go = $('#go');
+    const canOut = s.phase === 'fly' && mine && !mine.m;
+    go.disabled = !(canOut || (s.phase === 'bet' && !mine));
+    if (!canOut) { button = mine?.m ? `Забрали ${mine.win}` : s.phase === 'bet' ? (mine ? 'Ставка принята' : `Поставить ${bet}`) : 'Ждите следующий раунд'; go.textContent = button; }
+    if (old && old.phase !== s.phase && s.phase === 'end' && mine && !mine.m) lose();
+    put('hist', s.history.map(p => `<i style="background:${p >= 10 ? '#a855f7' : p >= 2 ? '#16a34a' : '#475069'}">×${p.toFixed(2)}</i>`).join(''));
+    put('list', people(s.bets, q => `<strong>${q.bet}</strong><strong class="${q.m ? 'good' : ''}">${q.m ? `×${q.m.toFixed(2)} → ${q.win}` : s.phase === 'end' ? 'сгорело' : '…'}</strong>`));
+  };
+  act = room('rocket', `<div class="hist" id="hist"></div><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button><div class="list" id="list"></div><p class="sub">Честный рандом, RTP 100%</p>`, draw, update);
+  b = board(Math.min(380, innerHeight * .46));
+  $('#go').onclick = async () => {
+    const out = $('#go').textContent.startsWith('Забрать');
+    if (!out && !myBet()) return;
+    $('#go').disabled = true;
+    await act(out ? 'rocketOut' : 'rocketBet', { bet });
+    if (out && $('#go').textContent.startsWith('Забрали')) won();
+  };
 }
 
-// ---------- рулетка ----------
-const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+// ---------- рулетка без зеро ----------
 const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
-async function roulette() {
-  if (!engine()) return toast('Это устройство не поддерживает 3D');
-  playing = null;
-  const picks = [['red', 'Красное ×2'], ['black', 'Чёрное ×2'], ['zero', 'Зеро ×36'], ['even', 'Чёт ×2'], ['odd', 'Нечет ×2'], ['third', '1–12 ×3']];
-  screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'])}<div class="wrap"><div class="over" id="num"></div><div id="slot"></div></div><div class="picks">${picks.map(([k, n]) => `<button data-p="${k}">${n}</button>`).join('')}</div>`);
-  const g = engine(); $('#slot').append(g.canvas);
-  const v = view, step = Math.PI * 2 / 37;
-  let wheel = 0, spin = null, ballA = 0, ballR = 1.62, last = -1;
-  document.querySelectorAll('[data-p]').forEach(b => b.onclick = async () => {
-    if (spin?.run) return;
-    if (bet > me.coins) return toast('Не хватает xanax, уменьшите ставку');
-    const j = await call('roulette', { bet, pick: b.dataset.p }).catch(() => null);
-    if (!j || v !== view) return;
-    set('num', ''); set('bal', me.coins - j.reward);
-    spin = { run: true, at: performance.now(), j, from: ballA, to: WHEEL.indexOf(j.number) * step - Math.PI * 2 * 6 };
-    document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b));
-  });
-  loop(v, (dt, time) => {
-    wheel += dt * (spin?.run ? .9 : .25);
-    if (spin?.run) {
-      const k = Math.min(1, (performance.now() - spin.at) / 4500), e = 1 - (1 - k) ** 3;
-      ballA = spin.from + (spin.to - spin.from) * e;
-      ballR = 1.92 - .3 * Math.max(0, (k - .55) / .45) + (k > .6 && k < .93 ? Math.abs(Math.sin(k * 60)) * .09 : 0);
-      const tickAt = Math.floor(ballA / step);
-      if (tickAt !== last && k < .97) { last = tickAt; beep(900, 18, 'square', .02); }
-      if (k === 1) {
-        spin.run = false;
-        const { number, reward } = spin.j;
-        $('#num').textContent = number; $('#num').className = 'over ' + (reward ? 'good' : 'bad'); set('bal', me.coins);
-        if (reward) { jingle(); confetti(); buzz('success'); } else { beep(150, 260, 'sawtooth', .05); buzz('error'); }
-      }
-    }
-    g.frame([0, 4.3, -3.5], .86, 2.3);
-    g.draw(g.sphere, M.all(M.t(0, -.25, 0), M.s(2.35, .25, 2.35)), '#5a3216');
-    g.draw(g.rim, M.all(M.t(0, .02, 0), M.s(2.12, 1.6, 2.12)), '#d9a441');
-    WHEEL.forEach((n, i) => {
-      const a = wheel + i * step, win = spin && !spin.run && n === spin.j.number;
-      g.draw(g.box, M.all(M.rot(0, 1, 0, a), M.t(0, win ? .16 : .06, 1.62), M.s(.132, .07, .34)), n === 0 ? '#17a34a' : REDS.includes(n) ? '#e0243c' : '#15161c');
-      g.draw(g.box, M.all(M.rot(0, 1, 0, a + step / 2), M.t(0, .16, 1.62), M.s(.012, .07, .34)), '#e8c36a');
+const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const PICKS = { red: 'Красное', black: 'Чёрное', even: 'Чёт', odd: 'Нечет', low: '1–18', high: '19–36', d1: '1–12', d2: '13–24', d3: '25–36' };
+const pickName = p => PICKS[p] || `№${p.slice(1)}`;
+function roulette() {
+  let b, act, wheel, R, angle = 0, from = null, to = 0, lastTick = 0, shown = false;
+  const step = Math.PI * 2 / 36;
+  function face(d) {   // колесо рисуется один раз, потом только вращается
+    const c = document.createElement('canvas'), size = R * 2; c.width = c.height = size * d;
+    const x = c.getContext('2d'); x.scale(d, d); x.translate(R, R);
+    const ring = x.createLinearGradient(-R, -R, R, R); ring.addColorStop(0, '#fff3b0'); ring.addColorStop(.5, '#b9770a'); ring.addColorStop(1, '#ffe27a');
+    x.fillStyle = ring; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+    ORDER.forEach((n, i) => {
+      const a = -Math.PI / 2 + i * step;
+      x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R - 7, a - step / 2, a + step / 2); x.closePath();
+      x.fillStyle = REDS.includes(n) ? '#d91f3c' : '#15161d'; x.fill(); x.strokeStyle = '#e8c36a'; x.lineWidth = 1; x.stroke();
+      x.save(); x.rotate(i * step); x.fillStyle = '#fff'; x.font = `700 ${R * .085}px -apple-system,system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, 0, -(R - 7 - R * .1)); x.restore();
     });
-    g.draw(g.sphere, M.all(M.t(0, 0, 0), M.s(1.25, .3, 1.25)), '#7a4a22');
-    g.draw(g.sphere, M.all(M.t(0, .3, 0), M.s(.4, .2, .4)), '#e8c36a');
-    for (let i = 0; i < 4; i++) g.rod([0, .45, 0], [Math.sin(wheel + i * 1.571) * .85, .38, Math.cos(wheel + i * 1.571) * .85], .045, '#e8c36a');
-    const a = wheel + ballA;
-    g.shadow(Math.sin(a) * ballR, Math.cos(a) * ballR, .14, .5);
-    g.draw(g.sphere, M.all(M.t(Math.sin(a) * ballR, .27, Math.cos(a) * ballR), M.s(.11)), '#ffffff');
-  });
+    const wood = x.createRadialGradient(-R * .2, -R * .2, 0, 0, 0, R * .7); wood.addColorStop(0, '#a4632f'); wood.addColorStop(1, '#351a09');
+    x.fillStyle = wood; x.strokeStyle = ring; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, R * .66, 0, 7); x.fill(); x.stroke();
+    x.lineCap = 'round'; x.strokeStyle = ring; x.lineWidth = 9;
+    for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(i * 1.5708) * R * .45, Math.sin(i * 1.5708) * R * .45); x.stroke(); }
+    return c;
+  }
+  const draw = (s, t, time, dt) => {
+    const { x, w, h } = b, cx = w / 2, cy = h / 2;
+    x.clearRect(0, 0, w, h);
+    let k = 0;
+    if (s?.phase === 'spin') {
+      if (from === null) { from = angle; const target = -ORDER.indexOf(s.number) * step; to = target + Math.PI * 2 * (Math.ceil((from - target) / (Math.PI * 2)) + 6); }
+      k = Math.min(1, t / (s.length - 1500));
+      angle = from + (to - from) * (1 - (1 - k) ** 4);
+      const at = Math.floor(angle / step);
+      if (at !== lastTick && k < .98) { lastTick = at; beep(850, 15, 'square', .02); }
+    } else { from = null; shown = false; angle += dt * .25; }
+    x.save(); x.shadowColor = '#0009'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#000'; x.beginPath(); x.arc(cx, cy, R - 2, 0, 7); x.fill(); x.restore();
+    x.save(); x.translate(cx, cy); x.rotate(angle); x.drawImage(wheel, -R, -R, R * 2, R * 2); x.restore();
+    // шарик бежит навстречу колесу и останавливается под стрелкой
+    const e = (1 - k) ** 3, ballA = -Math.PI / 2 - e * 30, ballR = s?.phase === 'spin' ? R - 7 - R * .24 * Math.min(1, k * 1.6) + Math.abs(Math.sin(k * 40)) * 10 * (1 - k) : 0;
+    if (ballR) { const bx = cx + Math.cos(ballA) * ballR, by = cy + Math.sin(ballA) * ballR, g = x.createRadialGradient(bx - 2, by - 2, 0, bx, by, 7); g.addColorStop(0, '#fff'); g.addColorStop(1, '#aab'); x.fillStyle = g; x.beginPath(); x.arc(bx, by, 7, 0, 7); x.fill(); }
+    x.fillStyle = '#ffd54a'; x.strokeStyle = '#5a3800'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - 11, cy - R - 10); x.lineTo(cx + 11, cy - R - 10); x.lineTo(cx, cy - R + 12); x.closePath(); x.fill(); x.stroke();
+    const done = k === 1;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = done ? (REDS.includes(s.number) ? '#d91f3c' : '#15161d') : '#0008';
+    x.beginPath(); x.arc(cx, cy, R * .22, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.font = `800 ${done ? 34 : 24}px -apple-system,system-ui`; x.fillText(!s ? '…' : done ? s.number : s.phase === 'bet' ? left(s, t) : '', cx, cy);
+    if (done && !shown) {
+      shown = true;
+      const n = s.number, wins = p => p === 'red' ? REDS.includes(n) : p === 'black' ? !REDS.includes(n) : p === 'even' ? n % 2 === 0 : p === 'odd' ? n % 2 === 1 : p === 'low' ? n <= 18 : p === 'high' ? n > 18 : p[0] === 'd' ? Math.ceil(n / 12) === +p[1] : n === +p.slice(1);
+      const mine = s.bets.filter(q => q.me);
+      if (mine.some(q => wins(q.pick))) won(); else if (mine.length) lose();
+    }
+  };
+  const update = (s, old) => {
+    const open = s.phase === 'bet';
+    if (!open && old?.phase === 'bet') scrollTo({ top: 0, behavior: 'smooth' });   // показать колесо
+    document.querySelectorAll('[data-p]').forEach(q => q.disabled = !open);
+    put('hist', s.history.map(n => `<i style="background:${REDS.includes(n) ? '#d91f3c' : '#2a2c36'}">${n}</i>`).join(''));
+    put('list', people(s.bets, q => `<strong>${pickName(q.pick)}</strong><strong>${q.bet}</strong>`));
+  };
+  const btn = (p, mult, cls = '') => `<button data-p="${p}" class="${cls}" disabled>${pickName(p)}<small>×${mult}</small></button>`;
+  act = room('roulette', `<div class="hist" id="hist"></div><div id="slot"></div><div class="picks">${btn('red', 2, 'red')}${btn('black', 2, 'black')}${btn('even', 2)}${btn('odd', 2)}${btn('low', 2)}${btn('high', 2)}${btn('d1', 3)}${btn('d2', 3)}${btn('d3', 3)}</div>
+    <div class="nums">${Array.from({ length: 36 }, (_, i) => `<button data-p="n${i + 1}" class="${REDS.includes(i + 1) ? 'red' : 'black'}" disabled>${i + 1}</button>`).join('')}</div><p class="sub">Число платит ×36. Без зеро, RTP 100%</p><div class="list" id="list"></div>`, draw, update);
+  b = board(Math.min(360, innerWidth - 32, innerHeight * .44)); R = Math.min(b.w, b.h) / 2 - 14; wheel = face(b.d);
+  document.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { if (myBet()) act('rouletteBet', { bet, pick: q.dataset.p }); });
 }
+
+// ---------- банк: все ставят, один забирает всё ----------
+const HUES = ['#7c5cff', '#ff5c8a', '#ffb020', '#22c58b', '#2fa8ff', '#ff6a3d', '#c04cff', '#a8d425'];
+function jackpot() {
+  let b, act, from = null, angle = 0, shown = false, lastTick = 0;
+  const draw = (s, t, time, dt) => {
+    const { x, w, h } = b, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 16;
+    x.clearRect(0, 0, w, h);
+    const bets = s?.bets || [], total = bets.reduce((a, q) => a + q.bet, 0);
+    let k = 0;
+    if (s?.phase === 'spin') {
+      if (from === null) from = angle % (Math.PI * 2);
+      k = Math.min(1, t / (s.length - 2000));
+      const to = Math.PI * 2 * (7 - (s.ticket + .5) / total);
+      angle = from + (to - from) * (1 - (1 - k) ** 4);
+      const at = Math.floor(angle * 5);
+      if (at !== lastTick && k < .98) { lastTick = at; beep(700, 15, 'square', .02); }
+    } else { from = null; shown = false; angle = 0; }
+    x.save(); x.translate(cx, cy); x.rotate(angle);
+    let a = -Math.PI / 2;
+    if (!total) { x.strokeStyle = '#ffffff22'; x.lineWidth = R * .34; x.setLineDash([10, 8]); x.lineDashOffset = -time * 16; x.beginPath(); x.arc(0, 0, R * .81, 0, 7); x.stroke(); x.setLineDash([]); }
+    bets.forEach((q, i) => {
+      const da = q.bet / total * Math.PI * 2;
+      x.beginPath(); x.arc(0, 0, R, a, a + da); x.arc(0, 0, R * .62, a + da, a, true); x.closePath();
+      x.fillStyle = HUES[i % HUES.length]; x.fill();
+      if (bets.length > 1) { x.strokeStyle = '#000a'; x.lineWidth = 2.5; x.stroke(); }
+      a += da;
+    });
+    const gl = x.createRadialGradient(0, 0, R * .62, 0, 0, R); gl.addColorStop(0, '#0005'); gl.addColorStop(.45, '#fff3'); gl.addColorStop(1, '#0004');
+    if (total) { x.fillStyle = gl; x.beginPath(); x.arc(0, 0, R, 0, 7); x.arc(0, 0, R * .62, 7, 0, true); x.fill(); }
+    x.restore();
+    x.fillStyle = '#ffd54a'; x.beginPath(); x.moveTo(cx - 12, cy - R - 12); x.lineTo(cx + 12, cy - R - 12); x.lineTo(cx, cy - R + 14); x.fill();
+    const done = k === 1, win = done && bets[s.winner], fg = getComputedStyle(document.body).getPropertyValue('--fg');
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = fg; x.font = '800 38px -apple-system,system-ui';
+    x.fillText(!s ? '…' : total, cx, cy - 8);
+    x.font = '600 14px -apple-system,system-ui';
+    x.fillText(!s ? '' : win ? `Забирает ${win.name.slice(0, 16)}` : s.phase === 'spin' ? 'Розыгрыш…' : bets.length < 2 ? 'Ждём соперника' : `Розыгрыш через ${left(s, t)} с`, cx, cy + 24);
+    if (done && !shown) { shown = true; if (win.me) won(); else if (bets.some(q => q.me)) lose(); }
+  };
+  const update = s => {
+    const total = s.bets.reduce((a, q) => a + q.bet, 0), mine = s.bets.find(q => q.me);
+    $('#go').disabled = s.phase !== 'bet'; set('go', mine ? `Добавить ${bet}` : `Войти в банк на ${bet}`);
+    $('#cancel').style.display = s.phase === 'bet' && mine && s.bets.length === 1 ? '' : 'none';
+    put('list', s.bets.length ? s.bets.map((q, i) => `<div class="${q.me ? 'me' : ''}"><i class="dot" style="background:${HUES[i % HUES.length]}"></i><span>${esc(q.name)}</span><strong>${q.bet}</strong><strong class="pc">${(q.bet / total * 100).toFixed(1)}%</strong></div>`).join('') : '<p class="sub">Банк пуст. Сделайте первую ставку.</p>');
+    put('last', s.history.map(q => `<p class="sub">${esc(q.name)} забрал ${q.total} с шансом ${q.chance}%</p>`).join(''));
+  };
+  act = room('jackpot', `<p class="sub">Чем больше ставка, тем выше шанс забрать весь банк. Без комиссии.</p><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button><button class="wide" id="cancel" style="display:none">Забрать ставку</button><div class="list" id="list"></div><div id="last"></div>`, draw, update);
+  b = board(Math.min(340, innerWidth - 32, innerHeight * .42));
+  $('#go').onclick = () => { if (myBet()) act('jackpotBet', { bet }); };
+  $('#cancel').onclick = () => act('jackpotCancel', {});
+}
+
+// ---------- частицы на фоне, свой набор для каждой темы ----------
+const FX = { mono: 'dust', paper: 'dust', ocean: 'bubble', sunset: 'ember', forest: 'leaf', neon: 'net', gold: 'spark', ruby: 'heart', violet: 'spark', ice: 'snow',
+  coffee: 'steam', lime: 'firefly', aurora: 'aurora', lava: 'ember', space: 'star', sakura: 'petal', mint: 'bubble', sky: 'cloud', cyber: 'rain', steel: 'streak' };
+let particles = true;
+try { particles = localStorage.getItem('fx') !== '0'; } catch {}
+const fx = (() => {
+  const c = $('#fx'), x = c.getContext('2d');
+  let list = [], kind = '', color = '#fff', w = 0, h = 0, last = 0;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const speeds = { bubble: [-45, -15], ember: [-70, -25], steam: [-30, -14], snow: [20, 55], petal: [25, 55], leaf: [22, 50], heart: [-32, -12], rain: [180, 340], streak: [-6, 6], firefly: [-10, 10], cloud: [0, 0], dust: [-9, 9], spark: [-8, 8], star: [1, 5], net: [-18, 18], aurora: [-4, 4] };
+  const make = () => ({ x: R(0, w), y: R(0, h), r: R(.4, 1), vy: R(...speeds[kind]), p: R(0, 6.3), s: R(.6, 2) });
+  function set(name, accent) {
+    kind = FX[name]; color = accent;
+    const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+    list = Array.from({ length: { net: 30, cloud: 6, aurora: 30, star: 80, snow: 60, rain: 45, dust: 40 }[kind] || 30 }, make);
+  }
+  function shape(q, t) {
+    const { x: px, y: py, r, p } = q, glow = (rad, a) => { const g = x.createRadialGradient(px, py, 0, px, py, rad); g.addColorStop(0, color); g.addColorStop(1, color + '00'); x.globalAlpha = a; x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); };
+    x.fillStyle = color; x.strokeStyle = color; x.lineWidth = 1.2;
+    const dot = (rad, a) => { x.globalAlpha = a; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); };
+    const turn = fn => { x.save(); x.translate(px, py); x.rotate(Math.sin(t * q.s + p) * 1.4 + p); fn(); x.restore(); };
+    if (kind === 'bubble') { x.globalAlpha = .35; x.beginPath(); x.arc(px, py, 3 + r * 10, 0, 7); x.stroke(); x.beginPath(); x.arc(px - r * 3, py - r * 3, r * 2, 0, 7); x.fill(); }
+    else if (kind === 'snow') { x.fillStyle = '#fff'; dot(1 + r * 3, .35 + r * .4); }
+    else if (kind === 'petal' || kind === 'leaf') turn(() => { x.globalAlpha = .6; x.beginPath(); x.moveTo(0, -9 * r - 2); x.quadraticCurveTo(8 * r + 2, 0, 0, 9 * r + 2); x.quadraticCurveTo(-8 * r - 2, 0, 0, -9 * r - 2); x.fill(); });
+    else if (kind === 'heart') { x.globalAlpha = .4; x.font = `${10 + r * 14}px system-ui`; x.fillText('♥', px, py); }
+    else if (kind === 'spark' || kind === 'star') { const a = .2 + .75 * Math.abs(Math.sin(t * q.s + p)); if (kind === 'star' && r < .85) dot(r * 1.5, a); else { const s = 2 + r * 5; x.globalAlpha = a; x.beginPath(); x.moveTo(px, py - s); x.quadraticCurveTo(px, py, px + s, py); x.quadraticCurveTo(px, py, px, py + s); x.quadraticCurveTo(px, py, px - s, py); x.quadraticCurveTo(px, py, px, py - s); x.fill(); } }
+    else if (kind === 'firefly') glow(5 + r * 9, .25 + .6 * Math.abs(Math.sin(t * q.s + p)));
+    else if (kind === 'ember') { glow(3 + r * 6, .75); dot(r * 1.6, .9); }
+    else if (kind === 'steam') glow(14 + r * 30, .09);
+    else if (kind === 'cloud') { x.fillStyle = '#fff'; x.globalAlpha = .55; x.beginPath(); for (const [dx, dy, rr] of [[0, 0, 26], [28, -10, 32], [60, 2, 24], [30, 8, 30]]) { x.moveTo(px + dx + rr * (.5 + r), py + dy); x.arc(px + dx * (.5 + r), py + dy, rr * (.5 + r), 0, 7); } x.fill(); }
+    else if (kind === 'rain') { x.globalAlpha = .5 * r; x.fillRect(px, py, 1.6, 10 + r * 22); }
+    else if (kind === 'streak') { x.globalAlpha = .22; x.fillRect(px, py, 14 + r * 46, 1.2); }
+    else if (kind === 'aurora') glow(50 + r * 60, .045 + .03 * Math.sin(t * .6 + p));
+    else dot(.8 + r * 2.2, .18 + r * .3);
+  }
+  function step(ms) {
+    requestAnimationFrame(step);
+    if (ms - last < 32 || document.hidden) return;   // 30 кадров/с, чтобы не садить батарею
+    const dt = Math.min(.05, (ms - last) / 1000), t = ms / 1000; last = ms;
+    x.clearRect(0, 0, w, h);
+    if (!particles) return;
+    for (const q of list) {
+      q.y += q.vy * dt;
+      q.x += (kind === 'cloud' ? 6 + q.r * 10 : kind === 'streak' ? 60 + q.r * 120 : kind === 'rain' ? 0 : Math.sin(t * q.s * .7 + q.p) * (kind === 'firefly' || kind === 'aurora' ? 22 : 12)) * dt;
+      if (kind === 'net') q.x += Math.cos(q.p) * 14 * dt;
+      if (q.y < -60) q.y = h + 50; if (q.y > h + 60) q.y = -50; if (q.x < -130) q.x = w + 60; if (q.x > w + 130) q.x = -110;
+      shape(q, t);
+    }
+    if (kind === 'net') for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const d = Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y);
+      if (d < 90) { x.globalAlpha = .25 * (1 - d / 90); x.beginPath(); x.moveTo(list[i].x, list[i].y); x.lineTo(list[j].x, list[j].y); x.stroke(); }
+    }
+    x.globalAlpha = 1;
+  }
+  requestAnimationFrame(step);
+  return { set };
+})();
 
 // ---------- слоты ----------
 const SYM = ['cherry', 'lemon', 'bell', 'clover', 'gem', 'seven'];
@@ -771,7 +896,7 @@ function slots() {
   };
 }
 
+ready = true;
 paint();
-try { makeIcons(); } catch (e) { console.error(e); }
 call('me').then(menu).catch(() => $('#game').textContent = 'Откройте игру через бота в Telegram');
 </script></body></html>

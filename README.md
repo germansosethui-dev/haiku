@@ -1,6 +1,16 @@
 # Игровой Mini App для Telegram
 
-Переменные: BOT_TOKEN, OWNER_ID (админ), ADMIN_IDS (доп. админы через запятую).
-
-Игры: ракета, рулетка, слоты, баскетбол, боулинг, кубики, 2048.
+Игры: банк, ракета, рулетка (общие онлайн-раунды), слоты, баскетбол, боулинг, кубики.
 Валюта (xanax) игровая: её нельзя купить или вывести.
+Данные сохраняются в SQLite (`games.db`, Node 22+).
+
+## Запуск на Android (Termux из F-Droid)
+
+    pkg update -y && pkg upgrade -y
+    pkg install -y git nodejs-lts cloudflared
+    git clone https://github.com/germansosethui-dev/haiku
+    cd haiku && bash start.sh
+
+Обновление: `cd ~/haiku && git pull`, затем перезапустить `bash start.sh`.
+
+Переменные: BOT_TOKEN, OWNER_ID (админ), ADMIN_IDS (доп. админы через запятую).

@@ -1,1 +1,5 @@
 db.json
+games.db*
+.env
+*.log
+*.tmp

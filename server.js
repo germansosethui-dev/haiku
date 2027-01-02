@@ -6,11 +6,25 @@ const APP_URL = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL; // пу�
 const PORT = process.env.PORT || 3000;
 if (!TOKEN) { console.error('Задайте BOT_TOKEN'); process.exit(1); }
 
-// ---------- хранилище (для продакшена замените на базу данных) ----------
-const DB = path.join(__dirname, 'db.json');
-const db = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB)) : { users: {}, payments: {} };
-const save = () => fs.writeFileSync(DB, JSON.stringify(db));
-const user = id => db.users[id] ||= { coins: START, bonusAt: 0, skins: ['classic'], skin: 'classic', round: null, wins: 0, losses: 0 };
+// ---------- база данных: SQLite (встроен в Node 22+), на старом Node обычный файл ----------
+const DIR = process.env.DATA_DIR || __dirname;
+const JSON_FILE = path.join(DIR, 'db.json');
+const db = { users: {} };
+let sql = null;
+try {
+  const { DatabaseSync } = require('node:sqlite');
+  sql = new DatabaseSync(path.join(DIR, 'games.db'));
+  sql.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, data TEXT NOT NULL)');
+} catch (e) { console.warn('SQLite недоступен, сохраняю в db.json:', e.message); }
+if (sql) for (const row of sql.prepare('SELECT id, data FROM users').all()) db.users[row.id] = JSON.parse(row.data);
+const imported = !Object.keys(db.users).length && fs.existsSync(JSON_FILE);
+if (imported) db.users = JSON.parse(fs.readFileSync(JSON_FILE)).users || {};
+const put = sql?.prepare('INSERT INTO users (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data');
+function save(...list) {
+  if (sql) { for (const u of list) put.run(u.id, JSON.stringify(u)); return; }
+  fs.writeFileSync(JSON_FILE + '.tmp', JSON.stringify(db)); fs.renameSync(JSON_FILE + '.tmp', JSON_FILE); // запись не портится при выключении
+}
+const user = id => db.users[id] ||= { id: String(id), coins: START, bonusAt: 0, round: null, wins: 0, losses: 0 };
 
 // ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
 const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, MAX_BET = 1e9;
@@ -24,10 +38,9 @@ function stake(u, bet) {
 const REWARDS = {               // [минимальный результат, награда], от большего к меньшему
   basketball: [[5, 35], [4, 20], [3, 10], [2, 5]],
   bowling:    [[10, 30], [9, 15], [8, 10]],
-  g2048:      [[10000, 30], [5000, 20], [2500, 10]],
 };
-const MAX = { basketball: 5, bowling: 10, g2048: 200000 };
-const MIN_MS = { basketball: 3000, bowling: 500, g2048: 3000 };
+const MAX = { basketball: 5, bowling: 10 };
+const MIN_MS = { basketball: 3000, bowling: 500 };
 const TAKE = 10000;   // сколько xanax админ берёт за раз
 // ---------- Telegram ----------
 async function tg(method, body) {
@@ -49,7 +62,7 @@ function auth(initData) {
   return JSON.parse(p.get('user'));
 }
 
-const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, skins: u.skins, skin: u.skin, wins: u.wins, losses: u.losses, entry: ENTRY });
+const profile = u => ({ admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, wins: u.wins, losses: u.losses, entry: ENTRY });
 
 function settle(u, reward, bet) {
   u.coins += reward;
@@ -104,39 +117,51 @@ const api = {
     settle(u, reward, bet);
     return { ...profile(u), reels, reward };
   },
-  roulette(u, { bet, pick }) {
-    const reds = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
-    const rules = { red: [n => reds.includes(n), 2], black: [n => n && !reds.includes(n), 2], even: [n => n && n % 2 === 0, 2],
-      odd: [n => n % 2 === 1, 2], third: [n => n >= 1 && n <= 12, 3], zero: [n => n === 0, 36] };
-    if (!Object.hasOwn(rules, pick)) throw new Error('Нет такой ставки');
-    stake(u, bet);
-    const number = crypto.randomInt(37), reward = rules[pick][0](number) ? bet * rules[pick][1] : 0;
-    settle(u, reward, bet);
-    return { ...profile(u), number, reward };
+  room(u, { name }) {
+    if (!Object.hasOwn(rooms, name)) throw new Error('Нет такой комнаты');
+    rooms[name].seen.set(u.id, Date.now());
+    return view(name, u);
   },
-  // ракета: точка взрыва и время хранятся на сервере, клиент их не знает
-  crashStart(u, { bet }) {
-    if (u.crash) settle(u, 0, u.crash.bet);
-    u.crash = null;
-    stake(u, bet);
-    const point = Math.min(100, Math.max(1, Math.floor(96 / (1 - crypto.randomInt(1e9) / 1e9)) / 100));
-    u.crash = { id: crypto.randomUUID(), bet, point, at: Date.now() };
-    return { ...profile(u), id: u.crash.id };
+  rocketBet(u, { bet }) {
+    const r = rooms.rocket;
+    if (r.phase !== 'bet') throw new Error('Ракета уже летит, ждите следующий раунд');
+    if (r.bets.some(b => b.id === u.id)) throw new Error('Ставка уже сделана');
+    hold(u, bet); r.bets.push({ id: u.id, name: u.name, bet });
+    return view('rocket', u);
   },
-  crashPoll(u, { id }) {
-    const c = u.crash;
-    if (!c || c.id !== id) throw new Error('Раунд завершён');
-    if (Math.exp(.16 * (Date.now() - c.at) / 1000) < c.point) return { crashed: false };
-    u.crash = null; settle(u, 0, c.bet);
-    return { ...profile(u), crashed: true, point: c.point };
+  rocketOut(u) {
+    advance();
+    const r = rooms.rocket, b = r.bets.find(x => x.id === u.id);
+    if (r.phase !== 'fly' || !b || b.m) throw new Error('Забирать нечего');
+    b.m = Math.floor(multiplier(Date.now() - r.at) * 100) / 100;
+    if (b.m >= r.point) { delete b.m; throw new Error('Ракета уже взорвалась'); }
+    b.win = Math.floor(b.bet * b.m);
+    release(u, b.bet, b.win);
+    return view('rocket', u);
   },
-  crashOut(u, { id }) {
-    const c = u.crash;
-    if (!c || c.id !== id) throw new Error('Раунд завершён');
-    const m = Math.floor(Math.exp(.16 * (Date.now() - c.at) / 1000) * 100) / 100;
-    const crashed = m >= c.point, reward = crashed ? 0 : Math.floor(c.bet * m);
-    u.crash = null; settle(u, reward, c.bet);
-    return { ...profile(u), crashed, point: c.point, m, reward };
+  rouletteBet(u, { bet, pick }) {
+    const r = rooms.roulette;
+    if (r.phase !== 'bet') throw new Error('Ставки закрыты, колесо крутится');
+    if (!Object.hasOwn(PICKS, pick) && !/^n([1-9]|[12]\d|3[0-6])$/.test(pick)) throw new Error('Нет такой ставки');
+    if (r.bets.filter(b => b.id === u.id).length >= 20) throw new Error('Максимум 20 ставок за раунд');
+    hold(u, bet); r.bets.push({ id: u.id, name: u.name, bet, pick });
+    return view('roulette', u);
+  },
+  jackpotBet(u, { bet }) {
+    const r = rooms.jackpot;
+    if (r.phase !== 'bet') throw new Error('Идёт розыгрыш, ждите следующий раунд');
+    let b = r.bets.find(x => x.id === u.id);
+    if (!b && r.bets.length >= 20) throw new Error('В раунде уже 20 игроков');
+    hold(u, bet);
+    if (b) b.bet += bet; else r.bets.push(b = { id: u.id, name: u.name, bet });
+    if (r.bets.length >= 2 && !r.at) r.at = Date.now();   // отсчёт пошёл, когда есть соперник
+    return view('jackpot', u);
+  },
+  jackpotCancel(u) {
+    const r = rooms.jackpot, i = r.bets.findIndex(x => x.id === u.id);
+    if (r.phase !== 'bet' || r.bets.length !== 1 || i < 0) throw new Error('Ставку уже нельзя забрать');
+    u.coins += r.bets[i].bet; u.escrow -= r.bets[i].bet; r.bets = [];
+    return view('jackpot', u);
   },
   start(u, { game, bet }) {
     if (!Object.hasOwn(REWARDS, game)) throw new Error('Нет такой игры');
@@ -157,6 +182,77 @@ const api = {
   },
 };
 
+// ---------- онлайн-комнаты: общий раунд для всех ----------
+const TIME = { rocket: { bet: 7000, end: 4000 }, roulette: { bet: 15000, spin: 7000 }, jackpot: { bet: 20000, spin: 8000 } };
+const PICKS = { red: [n => REDS.includes(n), 2], black: [n => !REDS.includes(n), 2], even: [n => n % 2 === 0, 2], odd: [n => n % 2 === 1, 2],
+  low: [n => n <= 18, 2], high: [n => n >= 19, 2], d1: [n => n <= 12, 3], d2: [n => n > 12 && n <= 24, 3], d3: [n => n > 24, 3] };
+const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+const rooms = {
+  rocket:   { phase: 'bet', at: Date.now(), bets: [], history: [], seen: new Map() },
+  roulette: { phase: 'bet', at: Date.now(), bets: [], history: [], seen: new Map() },
+  jackpot:  { phase: 'bet', at: 0, bets: [], history: [], seen: new Map() },
+};
+const multiplier = ms => Math.exp(.16 * ms / 1000);
+// ставка в комнате числится в escrow: если сервер выключится посреди раунда, она вернётся
+function hold(u, bet) { stake(u, bet); u.escrow = (u.escrow || 0) + bet; }
+function release(u, bet, reward) { u.escrow -= bet; settle(u, reward, bet); save(u); }
+function advance() {
+  const now = Date.now(), { rocket, roulette, jackpot } = rooms;
+  const next = (r, phase) => { r.phase = phase; r.at = now; };
+
+  if (rocket.phase === 'bet' && now - rocket.at >= TIME.rocket.bet) {
+    // RTP 100%: вероятность долететь до ×m ровно 1/m
+    rocket.point = Math.min(1000, Math.floor(100 / (1 - crypto.randomInt(1e9) / 1e9)) / 100);
+    next(rocket, 'fly');
+  } else if (rocket.phase === 'fly' && multiplier(now - rocket.at) >= rocket.point) {
+    for (const b of rocket.bets) if (!b.m) release(db.users[b.id], b.bet, 0);
+    rocket.history = [rocket.point, ...rocket.history].slice(0, 12);
+    next(rocket, 'end');
+  } else if (rocket.phase === 'end' && now - rocket.at >= TIME.rocket.end) { rocket.bets = []; next(rocket, 'bet'); }
+
+  // рулетка без зеро (36 секторов): выплаты ×2, ×3, ×36 дают RTP 100%
+  if (roulette.phase === 'bet' && now - roulette.at >= TIME.roulette.bet) {
+    if (!roulette.bets.length) roulette.at = now;
+    else { roulette.number = crypto.randomInt(1, 37); next(roulette, 'spin'); }
+  } else if (roulette.phase === 'spin' && now - roulette.at >= TIME.roulette.spin) {
+    const n = roulette.number;
+    for (const b of roulette.bets) {
+      const [test, mult] = PICKS[b.pick] || [x => x === +b.pick.slice(1), 36];
+      release(db.users[b.id], b.bet, test(n) ? b.bet * mult : 0);
+    }
+    roulette.history = [n, ...roulette.history].slice(0, 12); roulette.bets = []; next(roulette, 'bet');
+  }
+
+  // общий банк: шанс победы равен доле в банке, комиссии нет
+  if (jackpot.phase === 'bet' && jackpot.at && now - jackpot.at >= TIME.jackpot.bet) {
+    const total = jackpot.bets.reduce((s, b) => s + b.bet, 0);
+    let t = jackpot.ticket = crypto.randomInt(total);
+    jackpot.winner = jackpot.bets.findIndex(b => (t -= b.bet) < 0);
+    next(jackpot, 'spin');
+  } else if (jackpot.phase === 'spin' && now - jackpot.at >= TIME.jackpot.spin) {
+    const total = jackpot.bets.reduce((s, b) => s + b.bet, 0), w = jackpot.bets[jackpot.winner];
+    jackpot.bets.forEach((b, i) => release(db.users[b.id], b.bet, i === jackpot.winner ? total : 0));
+    jackpot.history = [{ name: w.name, total, chance: Math.round(w.bet / total * 100) }, ...jackpot.history].slice(0, 5);
+    jackpot.bets = []; jackpot.phase = 'bet'; jackpot.at = 0;
+  }
+}
+// то, что видит игрок: без чужих ID и без будущей точки взрыва
+function view(name, u) {
+  advance();
+  const r = rooms[name], now = Date.now();
+  for (const [id, t] of r.seen) if (now - t > 5000) r.seen.delete(id);
+  return { ...profile(u), online: r.seen.size, phase: r.phase, at: r.at, now, length: TIME[name][r.phase] || 0, history: r.history,
+    point: name === 'rocket' && r.phase === 'end' ? r.point : undefined,
+    number: name === 'roulette' && r.phase === 'spin' ? r.number : undefined,
+    ticket: name === 'jackpot' && r.phase === 'spin' ? r.ticket : undefined,
+    winner: name === 'jackpot' && r.phase === 'spin' ? r.winner : undefined,
+    bets: r.bets.map(({ id, ...b }) => ({ ...b, me: id === u.id })) };
+}
+// ставки, прерванные выключением сервера, возвращаются
+for (const [id, u] of Object.entries(db.users)) { u.id = id; if (u.escrow) { u.coins += u.escrow; u.escrow = 0; save(u); } }
+if (imported && sql) save(...Object.values(db.users));
+setInterval(advance, 200).unref();
+
 http.createServer(async (req, res) => {
   const send = (code, data, type = 'application/json') => {
     res.writeHead(code, { 'Content-Type': type + '; charset=utf-8' });
@@ -174,9 +270,11 @@ http.createServer(async (req, res) => {
     if (!tgUser) return send(401, { error: 'Откройте игру из Telegram' });
     const u = user(tgUser.id);
     u.admin = ADMINS.has(String(tgUser.id));
-    u.name = String(tgUser.first_name || 'Игрок').slice(0, 24);
+    const first = String(tgUser.first_name || 'Игрок').slice(0, 24);
+    if (u.name !== first) { u.name = first; save(u); }
     const result = await api[name](u, body, tgUser);
-    save(); send(200, result);
+    if (name !== 'room') save(u, ...(name === 'give' ? [db.users[body.id]] : []));
+    send(200, result);
   } catch (e) { send(400, { error: e.message }); }
 }).listen(PORT, () => console.log('Сервер на порту ' + PORT));
 
@@ -188,6 +286,9 @@ async function onUpdate(up) {
     return tg('sendMessage', { chat_id: m.chat.id, text: '🎰 Играйте на ксанаксы (xanax), ловите удачу и поднимайтесь на вершину топа!',
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
+
+// кнопка меню бота всегда ведёт на актуальный адрес (на телефоне он меняется после перезапуска)
+if (APP_URL && !process.env.NO_POLL) tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Играть', web_app: { url: APP_URL } } }).catch(e => console.error(e.message));
 
 (async function poll(offset = 0) {
   if (process.env.NO_POLL) return;
