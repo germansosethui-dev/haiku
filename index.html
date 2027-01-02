@@ -159,8 +159,14 @@ const ICONS = {
   take: art(`<defs>${gold}</defs>${[92, 74, 56].map(y => `<ellipse cx="60" cy="${y + 8}" rx="42" ry="16" fill="#a96a00"/><ellipse cx="60" cy="${y}" rx="42" ry="16" fill="url(#au)"/>`).join('')}<path d="M60 6v30M45 21h30" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
   give: art(`<defs>${lg('p', '#8dffb0', '#12a05a')}${gold}</defs><circle cx="48" cy="36" r="22" fill="url(#p)"/><path d="M8 108c0-56 80-56 80 0z" fill="url(#p)"/><circle cx="90" cy="70" r="24" fill="url(#au)"/><path d="M90 58v24M78 70h24" stroke="#7a4b00" stroke-width="7" stroke-linecap="round"/>`),
   buy: art(`<defs>${gold}</defs><path d="M60 8l15 32 35 4-26 24 7 35-31-18-31 18 7-35-26-24 35-4z" fill="url(#au)" stroke="#a96a00" stroke-width="3" stroke-linejoin="round"/>${shine(100, 20, 8)}`),
-  out: art(`<rect x="26" y="52" width="68" height="52" rx="12" fill="#a1a1aa"/><path d="M40 52V38c0-26 40-26 40 0v14" stroke="#d4d4d8" stroke-width="10" fill="none"/><circle cx="60" cy="76" r="8" fill="#27272a"/>`),
+  out: art(`<defs>${lg('m', '#8dffb0', '#0f8f4e')}${gold}</defs><rect x="10" y="58" width="100" height="50" rx="10" fill="url(#m)"/><rect x="18" y="66" width="84" height="34" rx="6" fill="none" stroke="#eafff1" stroke-width="3"/><circle cx="60" cy="83" r="11" fill="#eafff1"/><path d="M60 6l28 30H72v32H48V36H32z" fill="url(#au)" stroke="#a96a00" stroke-width="3" stroke-linejoin="round"/>`),
   swap: art(`<path d="M22 44h66M72 26l20 18-20 18M98 78H32M48 60L28 78l20 18" stroke="#99f6e4" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  cherry: art(`<defs>${rg('c', '#ff7a8a', '#a40022')}</defs><path d="M38 74C42 42 62 22 86 12M80 76C78 48 76 28 86 12" stroke="#2f9e44" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M86 12c14-6 26 2 28 12-12 8-24 4-28-12z" fill="#37b24d"/><circle cx="36" cy="84" r="25" fill="url(#c)"/><circle cx="82" cy="86" r="25" fill="url(#c)"/><circle cx="28" cy="75" r="6" fill="#fff7"/><circle cx="74" cy="77" r="6" fill="#fff7"/>`),
+  lemon: art(`<defs>${rg('l', '#fff9a0', '#e5a800')}</defs><path d="M12 72C8 44 44 16 78 24c10-8 26-4 26 8-2 4 0 8 4 14 8 30-28 60-62 52-10 8-30 4-30-10 2-6 0-10-4-16z" fill="url(#l)"/><ellipse cx="42" cy="46" rx="16" ry="8" fill="#fff8" transform="rotate(-35 42 46)"/>`),
+  bell: art(`<defs>${gold}</defs><circle cx="60" cy="16" r="9" fill="#c98e14"/><path d="M60 18c30 0 32 34 34 52 2 14 10 16 14 22H12c4-6 12-8 14-22 2-18 4-52 34-52z" fill="url(#au)"/><rect x="10" y="88" width="100" height="12" rx="6" fill="url(#au)" stroke="#a96a00"/><circle cx="60" cy="106" r="11" fill="#c98e14"/><path d="M42 38c-7 10-7 28-9 40" stroke="#fff9" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+  clover: art(`<defs>${lg('g', '#7dff8a', '#0f7d2c', 1, 1)}</defs><path d="M62 62c4 22 12 36 26 48" stroke="#0f7d2c" stroke-width="8" fill="none" stroke-linecap="round"/>${[0, 90, 180, 270].map(a => `<path transform="rotate(${a} 60 56)" d="M60 56C30 44 30 12 48 10c8 0 12 6 12 12 0-6 4-12 12-12 18 2 18 34-12 46z" fill="url(#g)"/>`).join('')}`),
+  gem: art(`<defs>${lg('g', '#bff3ff', '#0a6ad6', 1, 1)}</defs><path d="M30 18h60l24 30-54 60L6 48z" fill="url(#g)"/><path d="M6 48h108M30 18l12 30 18-30 18 30 12-30M42 48l18 60 18-60" stroke="#ffffffaa" stroke-width="2.5" fill="none"/>${shine(96, 22, 10)}`),
+  seven: art(`<defs>${lg('s', '#ff7a6b', '#c40024')}${gold}</defs><path d="M22 14h80v18C78 58 70 82 68 110H38c4-32 18-54 34-72H46v12H22z" fill="url(#s)" stroke="url(#au)" stroke-width="6" stroke-linejoin="round"/>`),
 };
 const GAMES = {
   jackpot: ['Банк', () => jackpot(), 'Все ставят, один забирает всё. Шанс равен вашей доле'],
@@ -920,6 +926,34 @@ function jackpot() {
   b = board(Math.min(340, innerWidth - 32, innerHeight * .42));
   $('#go').onclick = () => { if (myBet()) act('jackpotBet', { bet }); };
   $('#cancel').onclick = () => act('jackpotCancel', {});
+}
+
+// ---------- слоты ----------
+const SYM = ['cherry', 'lemon', 'bell', 'clover', 'gem', 'seven'];
+function slots() {
+  playing = null;
+  const strip = end => Array.from({ length: 24 }, (_, i) => `<div>${ICONS[i === 23 ? SYM[end] : SYM[Math.random() * 6 | 0]] || ''}</div>`).join('');
+  screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'])}<div class="slots">${[0, 1, 2].map(i => `<div class="reel"><div id="r${i}"><div>${ICONS[SYM[i + 3]] || ''}</div></div></div>`).join('')}</div><h2 id="res">&nbsp;</h2><button class="main wide" id="go">Крутить</button>
+    <div class="pay">${[['seven', 500, 5], ['gem', 100, 2], ['clover', 40, 1], ['bell', 18, .5], ['lemon', 12, .5], ['cherry', 8, 0]].map(([k, three, two]) => `<div>${ICONS[k] || k}<b>×${three}</b><small>${two ? `пара ×${two}` : ''}</small></div>`).join('')}</div>`);
+  const v = view;
+  $('#go').onclick = async () => {
+    if (bet > me.coins) return toast('Не хватает xanax, уменьшите ставку');
+    $('#go').disabled = true; $('#res').innerHTML = '&nbsp;';
+    const j = await call('slots', { bet }).catch(() => null);
+    if (v !== view) return;
+    if (!j) return void ($('#go').disabled = false);
+    set('bal', me.coins - j.reward);
+    j.reels.forEach((n, i) => {
+      const el = $('#r' + i); el.style.transition = 'none'; el.innerHTML = strip(n); el.style.transform = 'translateY(0)'; el.offsetHeight;
+      el.style.transition = `transform ${1.4 + i * .55}s cubic-bezier(.2,.75,.25,1.04)`; el.style.transform = `translateY(-${23 * 100}px)`;
+      setTimeout(() => { if (v === view) { beep(420 + i * 120, 90, 'triangle', .1); tick(); } }, (1400 + i * 550) * .92);
+    });
+    await sleep(2700);
+    if (v !== view) return;
+    set('res', j.reward > bet ? `Выигрыш ${j.reward}` : j.reward ? `Возврат ${j.reward}` : `−${bet}`); set('bal', me.coins);
+    if (j.reward > bet) { jingle(); confetti(); buzz('success'); }
+    $('#go').disabled = false;
+  };
 }
 
 // ---------- частицы на фоне ----------

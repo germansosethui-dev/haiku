@@ -169,7 +169,7 @@ const api = {
   async buy(u, { stars }) {   // счёт в Telegram Stars; xanax начисляется только после оплаты
     if (!Number.isSafeInteger(stars) || stars < 1 || stars > MAX_STARS) throw new Error(`Можно купить от 1 до ${MAX_STARS} звёзд за раз`);
     const title = `${stars * PER_STAR} xanax`;
-    return { link: await tg('createInvoiceLink', { title, description: 'Игровая валюта. Не обменивается обратно на звёзды и деньги.',
+    return { link: await tg('createInvoiceLink', { title, description: 'Игровая валюта. 200 xanax можно обменять на 1 ⭐, вывод от 10 ⭐ по заявке.',
       payload: `xanax:${u.id}:${stars}`, currency: 'XTR', prices: [{ label: title, amount: stars }] }) };
   },
   take(u) {
@@ -196,7 +196,14 @@ const api = {
     u.payouts ||= [];
     u.payouts.push({ stars: n, at: Date.now(), status: 'pending' });
     const owner = process.env.OWNER_ID;
-    if (owner) tg('sendMessage', { chat_id: Number(owner), text: `💸 Заявка на вывод: ${n} ⭐ от ${u.name || u.id} (ID ${u.id})` }).catch(() => {});
+    if (owner) {   // ссылка на игрока, чтобы админ сразу открыл чат с ним
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const text = [`💸 Заявка на вывод: ${n} ⭐`,
+        `Кому: <a href="tg://user?id=${u.id}">${esc(u.name || 'Игрок')}</a>`,
+        u.username ? `Профиль: https://t.me/${u.username}` : 'Имени пользователя (@) нет',
+        `ID: <code>${u.id}</code>`].join('\n');
+      tg('sendMessage', { chat_id: Number(owner), text, parse_mode: 'HTML' }).catch(e => console.error('Заявка на вывод не отправлена:', e.message));
+    }
     return profile(u);
   },
   dice(u, { bet }) {   // кости бросает сервер, шансы у игрока и бота одинаковые
