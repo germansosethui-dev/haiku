@@ -7,7 +7,7 @@
 ## Запуск на Android (Termux из F-Droid)
 
     pkg update -y && pkg upgrade -y
-    pkg install -y git nodejs-lts cloudflared
+    pkg install -y git nodejs-lts openssh
     git clone https://github.com/germansosethui-dev/haiku
     cd haiku && bash start.sh
 

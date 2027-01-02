@@ -3,3 +3,5 @@ games.db*
 .env
 *.log
 *.tmp
+.askpass
+.stdin
