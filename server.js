@@ -70,10 +70,11 @@ async function load() {
   }
 }
 
-const user = id => db.users[id] ||= { id: String(id), coins: START, bonusAt: 0, round: null, wins: 0, losses: 0 };
+const user = id => db.users[id] ||= { id: String(id), coins: START, stars: 0, bonusAt: 0, round: null, wins: 0, losses: 0 };
 
-// ---------- экономика: xanax можно получить бесплатно или купить за Telegram Stars; вывода нет ----------
+// ---------- экономика: xanax покупается за Telegram Stars; обратный обмен 200 xanax = 1 ⭐, вывод звёзд от 10 ----------
 const PER_STAR = 100, MAX_STARS = 10000;
+const STAR_RATE = 200, MIN_WITHDRAW = 10; // 200 xanax = 1 ⭐, т.е. 100 xanax = 0.5 ⭐
 const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, MAX_BET = 1e9;
 // админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать xanax без ограничений.
 const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
@@ -118,7 +119,7 @@ function card(u) {
   return { pid: u.pid, name: u.name || 'Игрок', photo: u.photo || '', lvl: level(u.coins) };
 }
 const byPid = pid => Object.values(db.users).find(x => x.pid && x.pid === pid);
-const profile = u => ({ ...card(u), admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, wins: u.wins, losses: u.losses, entry: ENTRY });
+const profile = u => ({ ...card(u), admin: !!u.admin, bonusIn: Math.max(0, (u.bonusAt || 0) + DAY - Date.now()), coins: u.coins, stars: Math.round((u.stars || 0) * 100) / 100, wins: u.wins, losses: u.losses, entry: ENTRY });
 
 function settle(u, reward, bet) {
   u.coins += reward;
@@ -178,6 +179,25 @@ const api = {
   bonus(u) {
     if (Date.now() - (u.bonusAt || 0) < DAY) throw new Error('Бонус доступен раз в 24 часа');
     u.bonusAt = Date.now(); u.coins += BONUS; return profile(u);
+  },
+  exchange(u, { coins }) {   // xanax → звёзды: 200 xanax = 1 ⭐ (100 xanax = 0.5 ⭐)
+    const n = Number(coins);
+    if (!Number.isSafeInteger(n) || n < 100) throw new Error('Минимум 100 xanax');
+    if (u.coins < n) throw new Error('Не хватает xanax');
+    u.coins -= n;
+    u.stars = Math.round(((u.stars || 0) + n / STAR_RATE) * 100) / 100;
+    return profile(u);
+  },
+  withdraw(u, { stars }) {   // звёзды → заявка админу: Bot API не переводит звёзды пользователю
+    const n = Number(stars);
+    if (!Number.isSafeInteger(n) || n < MIN_WITHDRAW) throw new Error(`Минимум ${MIN_WITHDRAW} звёзд`);
+    if ((u.stars || 0) < n) throw new Error('Недостаточно звёзд');
+    u.stars = Math.round((u.stars - n) * 100) / 100;
+    u.payouts ||= [];
+    u.payouts.push({ stars: n, at: Date.now(), status: 'pending' });
+    const owner = process.env.OWNER_ID;
+    if (owner) tg('sendMessage', { chat_id: Number(owner), text: `💸 Заявка на вывод: ${n} ⭐ от ${u.name || u.id} (ID ${u.id})` }).catch(() => {});
+    return profile(u);
   },
   dice(u, { bet }) {   // кости бросает сервер, шансы у игрока и бота одинаковые
     stake(u, bet);
