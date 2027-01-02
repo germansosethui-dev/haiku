@@ -72,7 +72,8 @@ async function load() {
 
 const user = id => db.users[id] ||= { id: String(id), coins: START, bonusAt: 0, round: null, wins: 0, losses: 0 };
 
-// ---------- экономика: монеты бесплатные, их нельзя купить или вывести ----------
+// ---------- экономика: xanax можно получить бесплатно или купить за Telegram Stars; вывода нет ----------
+const PER_STAR = 100, MAX_STARS = 10000;
 const ENTRY = 10, START = 500, BONUS = 500, DAY = 86400000, MAX_BET = 1e9;
 // админы: OWNER_ID и, по желанию, ADMIN_IDS через запятую. Они могут брать xanax без ограничений.
 const ADMINS = new Set(`${process.env.OWNER_ID || ''},${process.env.ADMIN_IDS || ''}`.split(',').map(x => x.trim()).filter(Boolean));
@@ -163,6 +164,12 @@ const api = {
     to.coins = Math.max(0, to.coins + amount);
     if (amount > 0) await tg('sendMessage', { chat_id: Number(id), text: `🎁 Вам начислено ${amount} xanax` }).catch(() => {});
     return { ...profile(u), given: { name: to.name || id, coins: to.coins } };
+  },
+  async buy(u, { stars }) {   // счёт в Telegram Stars; xanax начисляется только после оплаты
+    if (!Number.isSafeInteger(stars) || stars < 1 || stars > MAX_STARS) throw new Error(`Можно купить от 1 до ${MAX_STARS} звёзд за раз`);
+    const title = `${stars * PER_STAR} xanax`;
+    return { link: await tg('createInvoiceLink', { title, description: 'Игровая валюта. Не обменивается обратно на звёзды и деньги.',
+      payload: `xanax:${u.id}:${stars}`, currency: 'XTR', prices: [{ label: title, amount: stars }] }) };
   },
   take(u) {
     if (!u.admin) throw new Error('Только для админов');
@@ -357,9 +364,36 @@ http.createServer(async (req, res) => {
 }).listen(PORT, () => console.log('Сервер на порту ' + PORT));
 
 // ---------- бот (long polling) ----------
+// разбор счёта: сумма и покупатель должны совпадать с тем, что было выставлено
+function order(payload, fromId, currency, total) {
+  const [kind, id, stars] = String(payload).split(':');
+  const n = Number(stars);
+  return kind === 'xanax' && id === String(fromId) && currency === 'XTR' && total === n && Number.isSafeInteger(n) && n >= 1 && n <= MAX_STARS ? n : 0;
+}
+
 async function onUpdate(up) {
+  const q = up.pre_checkout_query;
+  if (q) {
+    const ok = !!order(q.invoice_payload, q.from.id, q.currency, q.total_amount);
+    return tg('answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: 'Счёт устарел, откройте покупку заново' }) });
+  }
   const m = up.message;
   if (!m) return;
+  const pay = m.successful_payment;
+  if (pay) {
+    const stars = order(pay.invoice_payload, m.from.id, pay.currency, pay.total_amount);
+    if (!stars) return console.error('Неизвестный платёж', pay.telegram_payment_charge_id);
+    const u = user(m.from.id);
+    u.payments ||= [];
+    if (u.payments.some(p => p.charge === pay.telegram_payment_charge_id)) return;   // уже начислено
+    u.coins += stars * PER_STAR;
+    u.payments.push({ charge: pay.telegram_payment_charge_id, stars, at: Date.now() });
+    save(u);
+    if (TURSO) await flush();
+    return tg('sendMessage', { chat_id: m.chat.id, text: `✅ Начислено ${stars * PER_STAR} xanax` });
+  }
+  if (m.text?.startsWith('/paysupport'))
+    return tg('sendMessage', { chat_id: m.chat.id, text: 'Проблема с оплатой? Напишите администратору бота: укажите дату покупки и количество звёзд.' });
   if (m.text?.startsWith('/profile') && m.chat.type === 'private') {
     const u = user(m.from.id); u.name ||= String(m.from.first_name || 'Игрок').slice(0, 24); save(u);
     return tg('sendMessage', { chat_id: m.chat.id, text: `👤 ${u.name}\n⭐ Уровень ${level(u.coins)}\n💊 ${u.coins} xanax\n🏆 Побед ${u.wins} · поражений ${u.losses}`,
@@ -370,7 +404,7 @@ async function onUpdate(up) {
       reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }]] } });
 }
 
-if (!process.env.NO_POLL) tg('setMyCommands', { commands: [{ command: 'start', description: 'Играть' }, { command: 'profile', description: 'Мой профиль' }] }).catch(e => console.error(e.message));
+if (!process.env.NO_POLL) tg('setMyCommands', { commands: [{ command: 'start', description: 'Играть' }, { command: 'profile', description: 'Мой профиль' }, { command: 'paysupport', description: 'Помощь с оплатой' }] }).catch(e => console.error(e.message));
 // кнопка меню бота всегда ведёт на актуальный адрес (на телефоне он меняется после перезапуска)
 if (APP_URL && !process.env.NO_POLL) tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Играть', web_app: { url: APP_URL } } }).catch(e => console.error(e.message));
 

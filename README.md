@@ -1,7 +1,7 @@
 # Игровой Mini App для Telegram
 
 Игры: банк, ракета, рулетка (общие онлайн-раунды), слоты, баскетбол, боулинг, кубики.
-Валюта (xanax) игровая: её нельзя купить или вывести.
+Валюта (xanax) игровая: её можно купить за Telegram Stars (1 звезда = 100 xanax), вывести нельзя.
 Данные сохраняются в SQLite (`games.db`, Node 22+) или, если заданы `TURSO_URL` и `TURSO_TOKEN`, в облачной базе Turso.
 
 На Render: задайте BOT_TOKEN, OWNER_ID, TURSO_URL, TURSO_TOKEN.

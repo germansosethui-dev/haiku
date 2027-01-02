@@ -161,6 +161,8 @@ const ICONS = {
   theme: art(`<defs>${lg('p', '#ffffff', '#cfd5e6')}</defs><path d="M60 8C28 8 8 32 8 60s24 52 52 52c14 0 14-9 10-16-5-10 1-18 14-18h10c12 0 18-7 18-18C112 30 88 8 60 8z" fill="url(#p)"/>${[[34, 38, '#e23d6d'], [60, 28, '#f5b71c'], [88, 44, '#3fbf38'], [30, 66, '#2370e6'], [46, 90, '#8b3dff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`).join('')}`),
   take: art(`<defs>${gold}</defs>${[92, 74, 56].map(y => `<ellipse cx="60" cy="${y + 8}" rx="42" ry="16" fill="#a96a00"/><ellipse cx="60" cy="${y}" rx="42" ry="16" fill="url(#au)"/>`).join('')}<path d="M60 6v30M45 21h30" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`),
   give: art(`<defs>${lg('p', '#8dffb0', '#12a05a')}${gold}</defs><circle cx="48" cy="36" r="22" fill="url(#p)"/><path d="M8 108c0-56 80-56 80 0z" fill="url(#p)"/><circle cx="90" cy="70" r="24" fill="url(#au)"/><path d="M90 58v24M78 70h24" stroke="#7a4b00" stroke-width="7" stroke-linecap="round"/>`),
+  buy: art(`<defs>${gold}</defs><path d="M60 8l15 32 35 4-26 24 7 35-31-18-31 18 7-35-26-24 35-4z" fill="url(#au)" stroke="#a96a00" stroke-width="3" stroke-linejoin="round"/>${shine(100, 20, 8)}`),
+  out: art(`<rect x="26" y="52" width="68" height="52" rx="12" fill="#a1a1aa"/><path d="M40 52V38c0-26 40-26 40 0v14" stroke="#d4d4d8" stroke-width="10" fill="none"/><circle cx="60" cy="76" r="8" fill="#27272a"/>`),
   cherry: art(`<defs>${rg('c', '#ff7a8a', '#a40022')}</defs><path d="M38 74C42 42 62 22 86 12M80 76C78 48 76 28 86 12" stroke="#2f9e44" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M86 12c14-6 26 2 28 12-12 8-24 4-28-12z" fill="#37b24d"/><circle cx="36" cy="84" r="25" fill="url(#c)"/><circle cx="82" cy="86" r="25" fill="url(#c)"/><circle cx="28" cy="75" r="6" fill="#fff7"/><circle cx="74" cy="77" r="6" fill="#fff7"/>`),
   lemon: art(`<defs>${rg('l', '#fff9a0', '#e5a800')}</defs><path d="M12 72C8 44 44 16 78 24c10-8 26-4 26 8-2 4 0 8 4 14 8 30-28 60-62 52-10 8-30 4-30-10 2-6 0-10-4-16z" fill="url(#l)"/><ellipse cx="42" cy="46" rx="16" ry="8" fill="#fff8" transform="rotate(-35 42 46)"/>`),
   bell: art(`<defs>${gold}</defs><circle cx="60" cy="16" r="9" fill="#c98e14"/><path d="M60 18c30 0 32 34 34 52 2 14 10 16 14 22H12c4-6 12-8 14-22 2-18 4-52 34-52z" fill="url(#au)"/><rect x="10" y="88" width="100" height="12" rx="6" fill="url(#au)" stroke="#a96a00"/><circle cx="60" cy="106" r="11" fill="#c98e14"/><path d="M42 38c-7 10-7 28-9 40" stroke="#fff9" stroke-width="7" fill="none" stroke-linecap="round"/>`),
@@ -202,15 +204,15 @@ function confetti() {
     document.body.append(c); setTimeout(() => c.remove(), 2800);
   }
 }
-const COLORS = { jackpot: ['#7b3ff2', '#1d0752'], crash: ['#2b3ad6', '#0a0b45'], roulette: ['#c3163a', '#3a0512'], slots: ['#f08a00', '#5a1d00'], basketball: ['#e8641c', '#4a1602'], bowling: ['#1f6fe5', '#071c4a'], dice: ['#12a06a', '#03321f'], bonus: ['#e23d6d', '#4a0a20'], top: ['#b8860b', '#3a2600'], theme: ['#4b5563', '#15181d'], take: ['#0e8f8a', '#032f2d'], give: ['#2f6f3e', '#0a2411'] };
+const COLORS = { jackpot: ['#7b3ff2', '#1d0752'], crash: ['#2b3ad6', '#0a0b45'], roulette: ['#c3163a', '#3a0512'], slots: ['#f08a00', '#5a1d00'], basketball: ['#e8641c', '#4a1602'], bowling: ['#1f6fe5', '#071c4a'], dice: ['#12a06a', '#03321f'], bonus: ['#e23d6d', '#4a0a20'], top: ['#b8860b', '#3a2600'], theme: ['#4b5563', '#15181d'], take: ['#0e8f8a', '#032f2d'], give: ['#2f6f3e', '#0a2411'], buy: ['#2563c9', '#0a1c45'], out: ['#52525b', '#18181b'] };
 const tile = (id, name, i) => `<button class="tile ${id === 'jackpot' ? 'hero' : ''}" data-id="${id}" style="animation-delay:${i * .05}s;--c1:${COLORS[id][0]};--c2:${COLORS[id][1]}">${ONLINE.includes(id) ? '<em>ONLINE</em>' : ''}${ICONS[id]}<b>${name}</b></button>`;
 function menu() {
   view++; playing = null; close(); tg.BackButton?.hide();
-  const extra = [['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать xanax']] : [])], sound = mute ? 'Включить звук' : 'Выключить звук';
+  const extra = [['buy', 'Пополнить'], ['out', 'Вывод'], ['bonus', 'Бонус +500'], ['top', 'Топ игроков'], ['theme', 'Темы'], ...(me.admin ? [['take', 'Взять 10 000'], ['give', 'Выдать xanax']] : [])], sound = mute ? 'Включить звук' : 'Выключить звук';
   $('#game').innerHTML = `<h1>Игротека</h1><div class="wallet" data-pid="${me.pid}">${ava(me)}<small>${esc(me.name)} · уровень ${me.lvl}</small><b id="bal">${me.coins}</b><span>xanax</span><p>Побед ${me.wins} · Поражений ${me.losses} · нажмите, чтобы открыть профиль</p></div>
     <div class="grid">${Object.entries(GAMES).map(([id, g], i) => tile(id, g[0], i)).join('')}${extra.map(([id, n], i) => tile(id, n, i + 7)).join('')}</div><button class="wide" id="snd">${sound}</button>`;
   $('#snd').onclick = () => { mute = !mute; try { localStorage.setItem('mute', mute ? '1' : '0'); } catch {} beep(660); menu(); };
-  const act = { bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
+  const act = { buy: shop, out: withdraw, bonus, top: () => leaderboard('coins'), theme: themes, take, give: admin };
   document.querySelectorAll('.tile').forEach(t => t.onclick = () => { tick(); (act[t.dataset.id] || (() => intro(t.dataset.id)))(); });
 }
 async function take() { await call('take'); buzz('success'); toast('+10 000 xanax'); menu(); }
@@ -232,6 +234,29 @@ function intro(id) {
       bet = v; $('#amount').blur(); GAMES[id][1]();
     }) + (!['basketball', 'bowling'].includes(id) ? '' : button('Топ игроков', false, () => leaderboard(id))) + button('Назад', false, menu));
   document.querySelectorAll('.sheet [data-v]').forEach(b => b.onclick = () => { $('#amount').value = Math.max(1, +b.dataset.v); tick(); });
+}
+function withdraw() {
+  screen(`<h2>Вывод</h2><p class="sub">Вывода нет. Xanax нельзя вывести или обменять на звёзды и деньги: это только игровая валюта.</p>`);
+}
+// покупка xanax за Telegram Stars: 1 звезда = 100 xanax
+function shop() {
+  screen(`<h2>Купить xanax</h2><p class="sub">1 звезда = 100 xanax. Обратно на звёзды xanax не обменивается.</p>
+    ${[1, 10, 50, 100].map(n => `<button class="wide" data-stars="${n}">${n * 100} xanax · ${n} ⭐</button>`).join('')}
+    <input id="stars" inputmode="numeric" pattern="[0-9]*" placeholder="Своё количество звёзд"><button class="main wide" id="pay">Купить</button>`);
+  const pay = async stars => {
+    if (!Number.isSafeInteger(stars) || stars < 1) return toast('Введите количество звёзд от 1');
+    const j = await call('buy', { stars }).catch(() => null);
+    if (!j) return;
+    const before = me.coins;
+    tg.openInvoice(j.link, async status => {
+      if (status !== 'paid') return;
+      for (let i = 0; i < 10 && me.coins === before; i++) { await sleep(1000); await call('me').catch(() => {}); }
+      if (me.coins === before) return toast('Оплата прошла, xanax скоро начислится');
+      buzz('success'); confetti(); toast('Xanax начислен'); menu();
+    });
+  };
+  document.querySelectorAll('[data-stars]').forEach(b => b.onclick = () => pay(+b.dataset.stars));
+  $('#pay').onclick = () => pay(Number($('#stars').value));
 }
 // админ: выдать xanax любому игроку
 async function admin() {
