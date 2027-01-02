@@ -143,7 +143,7 @@ const api = {
     const r = rooms.roulette;
     if (r.phase !== 'bet') throw new Error('Ставки закрыты, колесо крутится');
     if (!Object.hasOwn(PICKS, pick) && !/^n([1-9]|[12]\d|3[0-6])$/.test(pick)) throw new Error('Нет такой ставки');
-    if (r.bets.filter(b => b.id === u.id).length >= 20) throw new Error('Максимум 20 ставок за раунд');
+    if (r.bets.filter(b => b.id === u.id).length >= 3) throw new Error('Максимум 3 ставки за раунд');
     hold(u, bet); r.bets.push({ id: u.id, name: u.name, bet, pick });
     return view('roulette', u);
   },
@@ -246,7 +246,7 @@ function view(name, u) {
     number: name === 'roulette' && r.phase === 'spin' ? r.number : undefined,
     ticket: name === 'jackpot' && r.phase === 'spin' ? r.ticket : undefined,
     winner: name === 'jackpot' && r.phase === 'spin' ? r.winner : undefined,
-    bets: r.bets.map(({ id, ...b }) => ({ ...b, me: id === u.id })) };
+    bets: r.bets.map(({ id, ...b }) => ({ ...b, who: r.bets.findIndex(x => x.id === id), me: id === u.id })) };
 }
 // ставки, прерванные выключением сервера, возвращаются
 for (const [id, u] of Object.entries(db.users)) { u.id = id; if (u.escrow) { u.coins += u.escrow; u.escrow = 0; save(u); } }

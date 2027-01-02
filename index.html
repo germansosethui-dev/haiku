@@ -64,6 +64,13 @@ button.main{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 82%,#ff
 .picks button:nth-child(n){box-shadow:inset 0 0 0 1px var(--line)}
 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:400px;margin:8px auto}.nums button{padding:9px 0;border-radius:10px;font-size:14px}
 .reel img{animation:none}
+.mine{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:30px;color:var(--mut);font-size:14px}.mine i{font-style:normal;color:var(--fg);padding:6px 11px;border-radius:20px;background:color-mix(in srgb,var(--a) 22%,var(--card));animation:in .2s}
+.count{font-size:12px;color:var(--mut);margin:4px 0 8px}
+.amounts button,.seg button{padding:9px 2px;font-size:14px}.seg{background:var(--card);border-radius:14px;padding:3px}.seg button{background:none}
+[hidden]{display:none!important}
+button[data-p]{position:relative}button[data-p].on{box-shadow:inset 0 0 0 2.5px #ffd54a}button[data-p].on:disabled{opacity:.85}
+button[data-p][data-sum]:not([data-sum=""])::after{content:attr(data-sum);position:absolute;top:-6px;right:-4px;min-width:22px;padding:2px 5px;border-radius:11px;background:#ffd54a;color:#241800;font:800 11px system-ui;z-index:1}
+button.slim{padding:11px;font-size:14px;color:var(--mut)}
 </style></head><body>
 <div id="bg"></div><canvas id="fx"></canvas>
 <div id="game"></div><div id="modal"></div><div id="toast"></div>
@@ -615,7 +622,7 @@ function room(name, html, draw, update) {
   screen(`${tiles(['Xanax', me.coins, 'bal'], ['Ставка', bet, 'st'], ['Онлайн', 1, 'on'])}${html}`);
   const v = view;
   let s = null, busy = false, asked = 0;
-  const apply = j => { if (v !== view || !j) return; const old = s; s = j; s.start = performance.now() - (j.now - j.at); set('bal', j.coins); set('on', j.online); update(s, old); };
+  const apply = j => { if (v !== view || !j) return; const old = s; s = j; s.start = old && old.phase === j.phase && old.at === j.at ? old.start : performance.now() - (j.now - j.at); set('bal', j.coins); set('on', j.online); update(s, old); };
   const act = (fn, data) => call(fn, data).then(j => { tick(); apply(j); }).catch(() => {});
   loop(v, (dt, time) => {
     if (!busy && performance.now() - asked > 700) { busy = true; asked = performance.now(); call('room', { name }).then(apply).catch(() => {}).finally(() => busy = false); }
@@ -625,6 +632,20 @@ function room(name, html, draw, update) {
 }
 const people = (bets, right) => bets.length ? bets.map(b => `<div class="${b.me ? 'me' : ''}"><span>${esc(b.name)}</span>${right(b)}</div>`).join('') : '<p class="sub">Пока никто не поставил</p>';
 const put = (id, html) => { const e = $('#' + id); if (e && e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } };
+// «кто куда поставил»: список спрятан под кнопкой, выбор запоминается
+let showBets = false;
+try { showBets = localStorage.getItem('bets') === '1'; } catch {}
+const drawer = '<button class="wide slim" id="toggle"></button><div class="list" id="list" hidden></div>';
+function players(bets, row) {
+  const groups = new Map();
+  for (const b of bets) { const key = b.me ? 'me' : b.who; groups.set(key, [...(groups.get(key) || []), b]); }
+  const btn = $('#toggle'), list = $('#list');
+  if (!btn) return;
+  const paintToggle = () => { btn.textContent = `${showBets ? 'Скрыть ставки' : 'Показать ставки'} · игроков ${groups.size}`; list.hidden = !showBets; };
+  btn.onclick = () => { showBets = !showBets; try { localStorage.setItem('bets', showBets ? '1' : '0'); } catch {} paintToggle(); };
+  paintToggle();
+  put('list', bets.length ? [...groups.values()].map(row).join('') : '<p class="sub">Пока никто не поставил</p>');
+}
 const myBet = () => { if (bet > me.coins) { toast('Не хватает xanax, уменьшите ставку'); return false; } return true; };
 const left = (s, t) => Math.max(0, Math.ceil((s.length - t) / 1000));
 const lose = () => { beep(110, 350, 'sawtooth', .08); buzz('error'); };
@@ -679,9 +700,9 @@ function crash() {
     if (!canOut) { button = mine?.m ? `Забрали ${mine.win}` : s.phase === 'bet' ? (mine ? 'Ставка принята' : `Поставить ${bet}`) : 'Ждите следующий раунд'; go.textContent = button; }
     if (old && old.phase !== s.phase && s.phase === 'end' && mine && !mine.m) lose();
     put('hist', s.history.map(p => `<i style="background:${p >= 10 ? '#a855f7' : p >= 2 ? '#16a34a' : '#475069'}">×${p.toFixed(2)}</i>`).join(''));
-    put('list', people(s.bets, q => `<strong>${q.bet}</strong><strong class="${q.m ? 'good' : ''}">${q.m ? `×${q.m.toFixed(2)} → ${q.win}` : s.phase === 'end' ? 'сгорело' : '…'}</strong>`));
+    players(s.bets, ([q]) => `<div class="${q.me ? 'me' : ''}"><span>${esc(q.name)}</span><strong>${q.bet}</strong><strong class="${q.m ? 'good' : ''}">${q.m ? `×${q.m.toFixed(2)} → ${q.win}` : s.phase === 'end' ? 'сгорело' : '…'}</strong></div>`);
   };
-  act = room('rocket', `<div class="hist" id="hist"></div><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button><div class="list" id="list"></div><p class="sub">Честный рандом, RTP 100%</p>`, draw, update);
+  act = room('rocket', `<div class="hist" id="hist"></div><div id="slot"></div><button class="main wide" id="go" disabled>Подключение…</button>${drawer}<p class="sub">Честный рандом, RTP 100%</p>`, draw, update);
   b = board(Math.min(380, innerHeight * .46));
   $('#go').onclick = async () => {
     const out = $('#go').textContent.startsWith('Забрать');
@@ -700,6 +721,7 @@ const pickName = p => PICKS[p] || `№${p.slice(1)}`;
 function roulette() {
   let b, act, wheel, R, angle = 0, from = null, to = 0, lastTick = 0, shown = false;
   const step = Math.PI * 2 / 36;
+  const ease = k => 1 - (1 - k) ** 3 * (1 + 3 * k);   // мягкий разгон и долгое торможение
   function face(d) {   // колесо рисуется один раз, потом только вращается
     const c = document.createElement('canvas'), size = R * 2; c.width = c.height = size * d;
     const x = c.getContext('2d'); x.scale(d, d); x.translate(R, R);
@@ -722,17 +744,21 @@ function roulette() {
     x.clearRect(0, 0, w, h);
     let k = 0;
     if (s?.phase === 'spin') {
-      if (from === null) { from = angle; const target = -ORDER.indexOf(s.number) * step; to = target + Math.PI * 2 * (Math.ceil((from - target) / (Math.PI * 2)) + 6); }
+      if (from === null) { from = angle; const target = -ORDER.indexOf(s.number) * step; to = target + Math.PI * 2 * (Math.ceil((from - target) / (Math.PI * 2)) + 3); }
       k = Math.min(1, t / (s.length - 1500));
-      angle = from + (to - from) * (1 - (1 - k) ** 4);
+      angle = from + (to - from) * ease(k);
       const at = Math.floor(angle / step);
       if (at !== lastTick && k < .98) { lastTick = at; beep(850, 15, 'square', .02); }
     } else { from = null; shown = false; angle += dt * .25; }
     x.save(); x.shadowColor = '#0009'; x.shadowBlur = 24; x.shadowOffsetY = 10; x.fillStyle = '#000'; x.beginPath(); x.arc(cx, cy, R - 2, 0, 7); x.fill(); x.restore();
     x.save(); x.translate(cx, cy); x.rotate(angle); x.drawImage(wheel, -R, -R, R * 2, R * 2); x.restore();
-    // шарик бежит навстречу колесу и останавливается под стрелкой
-    const e = (1 - k) ** 3, ballA = -Math.PI / 2 - e * 30, ballR = s?.phase === 'spin' ? R - 7 - R * .24 * Math.min(1, k * 1.6) + Math.abs(Math.sin(k * 40)) * 10 * (1 - k) : 0;
-    if (ballR) { const bx = cx + Math.cos(ballA) * ballR, by = cy + Math.sin(ballA) * ballR, g = x.createRadialGradient(bx - 2, by - 2, 0, bx, by, 7); g.addColorStop(0, '#fff'); g.addColorStop(1, '#aab'); x.fillStyle = g; x.beginPath(); x.arc(bx, by, 7, 0, 7); x.fill(); }
+    // шарик бежит навстречу колесу по внешнему краю и плавно скатывается под стрелку
+    if (s?.phase === 'spin') {
+      const fall = Math.min(1, Math.max(0, (k - .55) / .4)), in_ = fall * fall * (3 - 2 * fall);
+      const ballA = -Math.PI / 2 - (1 - ease(k)) * Math.PI * 4, ballR = R - 5 - R * .2 * in_ + Math.sin(fall * Math.PI * 3) * 5 * (1 - fall);
+      const bx = cx + Math.cos(ballA) * ballR, by = cy + Math.sin(ballA) * ballR, g = x.createRadialGradient(bx - 2, by - 2, 0, bx, by, 7);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, '#aab'); x.globalAlpha = Math.min(1, k * 8); x.fillStyle = g; x.beginPath(); x.arc(bx, by, 7, 0, 7); x.fill(); x.globalAlpha = 1;
+    }
     x.fillStyle = '#ffd54a'; x.strokeStyle = '#5a3800'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - 11, cy - R - 10); x.lineTo(cx + 11, cy - R - 10); x.lineTo(cx, cy - R + 12); x.closePath(); x.fill(); x.stroke();
     const done = k === 1;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = done ? (REDS.includes(s.number) ? '#d91f3c' : '#15161d') : '#0008';
@@ -745,18 +771,36 @@ function roulette() {
       if (mine.some(q => wins(q.pick))) won(); else if (mine.length) lose();
     }
   };
-  const update = (s, old) => {
-    const open = s.phase === 'bet';
-    if (!open && old?.phase === 'bet') scrollTo({ top: 0, behavior: 'smooth' });   // показать колесо
-    document.querySelectorAll('[data-p]').forEach(q => q.disabled = !open);
-    put('hist', s.history.map(n => `<i style="background:${REDS.includes(n) ? '#d91f3c' : '#2a2c36'}">${n}</i>`).join(''));
-    put('list', people(s.bets, q => `<strong>${pickName(q.pick)}</strong><strong>${q.bet}</strong>`));
+  const update = s => {
+    const open = s.phase === 'bet', mine = s.bets.filter(q => q.me), sum = mine.reduce((a, q) => a + q.bet, 0);
+    document.querySelectorAll('[data-p]').forEach(q => {
+      const on = mine.filter(m => m.pick === q.dataset.p).reduce((a, m) => a + m.bet, 0);
+      q.disabled = !open || mine.length >= 3;
+      q.classList.toggle('on', !!on); q.dataset.sum = on || '';
+    });
+    set('sum', sum);
+    put('mine', mine.length ? mine.map(q => `<i>${pickName(q.pick)} <b>${q.bet}</b></i>`).join('') : `<span>${open ? 'Выберите, куда поставить' : 'Ставки закрыты'}</span>`);
+    set('count', `Ставок ${mine.length} из 3`);
+    put('hist', s.history.slice(0, 9).map(n => `<i style="background:${REDS.includes(n) ? '#d91f3c' : '#2a2c36'}">${n}</i>`).join(''));
+    players(s.bets, list => `<div class="${list[0].me ? 'me' : ''}"><span>${esc(list[0].name)}<br><small>${list.map(q => `${pickName(q.pick)} ${q.bet}`).join(' · ')}</small></span><strong>${list.reduce((a, q) => a + q.bet, 0)}</strong></div>`);
   };
   const btn = (p, mult, cls = '') => `<button data-p="${p}" class="${cls}" disabled>${pickName(p)}<small>×${mult}</small></button>`;
-  act = room('roulette', `<div class="hist" id="hist"></div><div id="slot"></div><div class="picks">${btn('red', 2, 'red')}${btn('black', 2, 'black')}${btn('even', 2)}${btn('odd', 2)}${btn('low', 2)}${btn('high', 2)}${btn('d1', 3)}${btn('d2', 3)}${btn('d3', 3)}</div>
-    <div class="nums">${Array.from({ length: 36 }, (_, i) => `<button data-p="n${i + 1}" class="${REDS.includes(i + 1) ? 'red' : 'black'}" disabled>${i + 1}</button>`).join('')}</div><p class="sub">Число платит ×36. Без зеро, RTP 100%</p><div class="list" id="list"></div>`, draw, update);
-  b = board(Math.min(360, innerWidth - 32, innerHeight * .44)); R = Math.min(b.w, b.h) / 2 - 14; wheel = face(b.d);
+  const amounts = [...new Set([10, 50, 100, 500, bet])].sort((a, b) => a - b);
+  act = room('roulette', `<div class="hist" id="hist"></div><div id="slot"></div>
+    <div class="mine" id="mine"></div><p class="count" id="count">Ставок 0 из 3</p>
+    <div class="row amounts">${amounts.map(v => `<button data-v="${v}" class="${v === bet ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="row seg"><button data-t="sectors" class="on">Сектора</button><button data-t="numbers">Числа ×36</button></div>
+    <div class="picks" id="sectors">${btn('red', 2, 'red')}${btn('black', 2, 'black')}${btn('even', 2)}${btn('odd', 2)}${btn('low', 2)}${btn('high', 2)}${btn('d1', 3)}${btn('d2', 3)}${btn('d3', 3)}</div>
+    <div class="nums" id="numbers" hidden>${Array.from({ length: 36 }, (_, i) => `<button data-p="n${i + 1}" class="${REDS.includes(i + 1) ? 'red' : 'black'}" disabled>${i + 1}</button>`).join('')}</div>
+    ${drawer}<p class="sub">Без зеро, RTP 100%</p>`, draw, update);
+  $('.stats .stat:nth-child(2)').innerHTML = '<small>Поставлено</small><b id="sum">0</b>';
+  b = board(Math.min(320, innerWidth - 32, innerHeight * .4)); R = Math.min(b.w, b.h) / 2 - 14; wheel = face(b.d);
   document.querySelectorAll('[data-p]').forEach(q => q.onclick = () => { if (myBet()) act('rouletteBet', { bet, pick: q.dataset.p }); });
+  document.querySelectorAll('[data-v]').forEach(q => q.onclick = () => { bet = +q.dataset.v; tick(); document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === q)); });
+  document.querySelectorAll('[data-t]').forEach(q => q.onclick = () => {
+    tick(); document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === q));
+    $('#sectors').hidden = q.dataset.t !== 'sectors'; $('#numbers').hidden = q.dataset.t !== 'numbers';
+  });
 }
 
 // ---------- банк: все ставят, один забирает всё ----------
